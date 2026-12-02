@@ -218,7 +218,16 @@
   body.dark #help td:first-child { color:#a4a7b3; }
   body.dark kbd { background:#1e2026; border-color:#3a3d47; }
   body.dark #selbox { background:rgba(107,141,255,.12); }
+
+  /* PDF-Export: nur das Board, weißes Papier, Farben mitdrucken */
+  @media print {
+    * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    body.printing > *:not(#viewport) { display:none !important; }
+    body.printing #viewport { position:relative; inset:auto; overflow:hidden; background:#fff !important; background-image:none !important; }
+    body.printing .noprint, body.printing .rz, body.printing .ch, body.printing .rot, body.printing #penLayer { display:none !important; }
+  }
 </style>
+<style id="printPage"></style>
 </head>
 <body>
 
@@ -272,6 +281,7 @@
   </div>
   <div class="group">
     <button id="bLive" data-t="liveT" style="font-weight:600">📡 Live</button>
+    <button id="bPdf" data-i="pdf" data-t="pdfT"></button>
     <button id="bExport" data-i="export" data-t="exportT"></button>
     <button id="bImport" data-i="import" data-t="importT"></button>
     <button id="bLang" style="font-weight:600"></button>
@@ -313,6 +323,7 @@ const I18N = {
     kCtrl:'Strg', kDel:'Entf', dlgLink:'Wohin soll der Link führen?',
     dlgLinkSub:'Webadresse, Mail-Adresse oder Datei-Pfad – Enter bestätigt.', linkBad:'⚠ Das ist keine gültige Adresse', linkSet:'🔗 Link gesetzt', undoT:'Rückgängig (Strg+Z)', redoT:'Wiederholen (Strg+Y)', searchPh:'Suchen…',
     zoomOutT:'Herauszoomen', zoomT:'Auf 100 % setzen', zoomInT:'Hineinzoomen', fit:'⤢ Alles', fitT:'Alles zeigen (0)',
+    pdf:'📄 PDF', pdfT:'Als PDF speichern: ganzes Board oder nur die Auswahl (Strg+P)', pdfEmpty:'Nichts zum Drucken, das Board ist leer',
     export:'💾 Exportieren', exportT:'Board als Datei speichern', import:'📂 Importieren', importT:'Board aus Datei laden',
     themeDark:'Dunkles Design', themeLight:'Helles Design', helpT:'Bedienung & Tastenkürzel', langT:'Switch to English',
     ph_note:'Idee…', ph_text:'Überschrift', ph_frame:'Titel', newFrame:'Neuer Bereich',
@@ -386,6 +397,7 @@ const I18N = {
       <tr><td><kbd>Strg</kbd>+<kbd>C</kbd> / <kbd>V</kbd></td><td>Kopieren / Einfügen</td></tr>
       <tr><td><kbd>Strg</kbd>+<kbd>D</kbd></td><td>Duplizieren</td></tr>
       <tr><td><kbd>Strg</kbd>+<kbd>A</kbd></td><td>Alles auswählen</td></tr>
+      <tr><td><kbd>Strg</kbd>+<kbd>P</kbd></td><td>Als PDF speichern: ganzes Board oder nur die Auswahl (im Druckdialog „Als PDF speichern“ wählen)</td></tr>
     </table></section>
     </div><p class="hnote">Alles wird automatisch im Browser gespeichert. Für Backups oder zum Weitergeben: <b>Exportieren</b>.</p>`,
   },
@@ -401,6 +413,7 @@ const I18N = {
     kCtrl:'Ctrl', kDel:'Del', dlgLink:'Where should the link go?',
     dlgLinkSub:'Web address, email address or file path – Enter confirms.', linkBad:'⚠ That is not a valid address', linkSet:'🔗 Link set', undoT:'Undo (Ctrl+Z)', redoT:'Redo (Ctrl+Y)', searchPh:'Search…',
     zoomOutT:'Zoom out', zoomT:'Reset to 100 %', zoomInT:'Zoom in', fit:'⤢ Fit', fitT:'Show everything (0)',
+    pdf:'📄 PDF', pdfT:'Save as PDF: whole board or just the selection (Ctrl+P)', pdfEmpty:'Nothing to print, the board is empty',
     export:'💾 Export', exportT:'Save board as a file', import:'📂 Import', importT:'Load board from a file',
     themeDark:'Dark theme', themeLight:'Light theme', helpT:'How to use & shortcuts', langT:'Auf Deutsch umschalten',
     ph_note:'Idea…', ph_text:'Heading', ph_frame:'Title', newFrame:'New area',
@@ -474,6 +487,7 @@ const I18N = {
       <tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>V</kbd></td><td>Copy / Paste</td></tr>
       <tr><td><kbd>Ctrl</kbd>+<kbd>D</kbd></td><td>Duplicate</td></tr>
       <tr><td><kbd>Ctrl</kbd>+<kbd>A</kbd></td><td>Select all</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>P</kbd></td><td>Save as PDF: whole board or just the selection (choose “Save as PDF” in the print dialog)</td></tr>
     </table></section>
     </div><p class="hnote">Everything is saved automatically in your browser. For backups or sharing: <b>Export</b>.</p>`,
   },
@@ -556,6 +570,7 @@ const insideFrame = (o, f) => { const c = center(o); return c.x > f.x && c.x < f
    damit Rückgängig im Live-Board nicht die Änderungen der anderen wegwirft. */
 let undoStack = [], redoStack = [];
 let live = null;                       // laufende Live-Verbindung (siehe unten)
+let printSet = null, printBack = null; // PDF-Export (siehe unten)
 const itemJson = it => JSON.stringify(it);
 function stateOf() {
   return { items: new Map(board.items.map(i => [i.id, itemJson(i)])),
@@ -768,6 +783,7 @@ function renderLinks() {
   for (const l of board.links) {
     const a = byId(l.from), b = byId(l.to);
     if (!a || !b) continue;
+    if (printSet && !(printSet.has(a.id) && printSet.has(b.id))) continue;   // PDF nur der Auswahl
     const ca = center(a), cb = center(b);
     const p1 = edgePoint(a, cb.x, cb.y, 2), p2 = edgePoint(b, ca.x, ca.y, 6);
     const d = `M${p1.x.toFixed(1)},${p1.y.toFixed(1)} L${p2.x.toFixed(1)},${p2.y.toFixed(1)}`;
@@ -1835,6 +1851,7 @@ window.addEventListener('keydown', e => {
     else if (kl === 'g') { e.preventDefault(); if (e.shiftKey) ungroupSel(); else groupSel(); }
     else if (kl === 'b') { e.preventDefault(); toggleBold(); }
     else if (kl === 'k') { e.preventDefault(); if (sel.size === 1) editLink([...sel][0]); }
+    else if (kl === 'p') { e.preventDefault(); printBoard(); }
     // Strg+C / Strg+V laufen über die copy/paste-Ereignisse (damit Screenshots ankommen)
     else if (kl === 'f') { e.preventDefault(); $('search').focus(); }
     return;
@@ -1942,6 +1959,54 @@ $('bExport').onclick = () => {
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   setStatus(t('exported'));
 };
+/* PDF-Export über den Druckdialog: Leisten weg, ganzes Board (oder Auswahl) auf eine A4-Seite.
+   Text bleibt Text (scharf, durchsuchbar). Auch Drucken über das Browsermenü landet hier (beforeprint). */
+function preparePrint() {
+  if (editing) stopEdit();
+  let items = board.items;
+  if (sel.size) {                              // nur Auswahl – ausgewählte Rahmen samt Inhalt
+    const ids = new Set(sel);
+    for (const f of board.items) if (sel.has(f.id) && f.type === 'frame')
+      for (const o of board.items) if (o !== f && insideFrame(o, f)) ids.add(o.id);
+    items = board.items.filter(i => ids.has(i.id));
+  }
+  if (!items.length) return false;
+  cancelAnimationFrame(viewAnim);              // laufende Zoom-Animation würde die Druckansicht verschieben
+  const bx = items.map(rotBox), pad = 24;
+  const x1 = Math.min(...bx.map(b => b.x1)) - pad, y1 = Math.min(...bx.map(b => b.y1)) - pad;
+  const w = Math.max(...bx.map(b => b.x2)) + pad - x1, h = Math.max(...bx.map(b => b.y2)) + pad - y1;
+  const land = w >= h, MM = 96 / 25.4;
+  const pw = Math.floor(((land ? 297 : 210) - 20) * MM), ph = Math.floor(((land ? 210 : 297) - 20) * MM) - 2;
+  const z = Math.min(pw / w, ph / h, 2);
+  printSet = sel.size ? new Set(items.map(i => i.id)) : null;
+  printBack = { sel: new Set(sel), selLink, dark: document.body.classList.contains('dark') };
+  sel.clear(); selLink = null;
+  render();
+  document.body.classList.remove('dark');      // Papier ist weiß
+  document.body.classList.add('printing');
+  $('printPage').textContent = `@page { size: A4 ${land ? 'landscape' : 'portrait'}; margin: 10mm; }`;
+  viewport.style.width = pw + 'px'; viewport.style.height = ph + 'px';
+  world.style.transform = `translate(${(pw - w * z) / 2 - x1 * z}px,${(ph - h * z) / 2 - y1 * z}px) scale(${z})`;
+  for (const [id, el] of els) el.classList.toggle('noprint', !!printSet && !printSet.has(id));
+  return true;
+}
+function endPrint() {
+  if (!printBack) return;
+  const b = printBack; printBack = null; printSet = null;
+  document.body.classList.remove('printing');
+  if (b.dark) document.body.classList.add('dark');
+  viewport.style.width = viewport.style.height = '';
+  for (const el of els.values()) el.classList.remove('noprint');
+  sel = b.sel; selLink = b.selLink;
+  applyView(); render();
+}
+function printBoard() {
+  if (!preparePrint()) { setStatus(t('pdfEmpty')); return; }
+  setTimeout(() => { window.print(); setTimeout(endPrint, 300); }, 60);
+}
+window.addEventListener('beforeprint', () => { if (!printBack) preparePrint(); });
+window.addEventListener('afterprint', () => setTimeout(endPrint, 0));
+$('bPdf').onclick = printBoard;
 $('bImport').onclick = () => $('fileIn').click();
 $('fileIn').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
