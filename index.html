@@ -123,6 +123,7 @@
   .draw .ink { fill:none; stroke-linecap:round; stroke-linejoin:round; }
   .draw .hitp { fill:none; stroke:transparent; stroke-linecap:round; pointer-events:stroke; cursor:move; vector-effect:non-scaling-stroke; }
   .draw.group .hitp { stroke-width:12px; }
+  .draw svg image { pointer-events:auto; cursor:move; }
   .draw .rz { pointer-events:auto; }
 
   /* ---------- Bilder ---------- */
@@ -308,7 +309,7 @@ const I18N = {
     image:'🖼 Bild', imageT:'Bild einfügen – oder aufs Board ziehen / mit Strg+V einfügen', imageAdded:'{n} Bild(er) eingefügt',
     imageFail:'Bild konnte nicht gelesen werden',
     linkBtnT:'Link setzen (Strg+K)', menuAddLink:'🔗 Link hinzufügen…', menuEditLink:'🔗 Link ändern…',
-    menuOpenLink:'↗ Link öffnen', menuRemoveLink:'✕ Link entfernen', menuDup:'⧉ Duplizieren', menuNewNote:'🟨 Neue Notiz hier', menuAddCheck:'☑ Checkbox hinzufügen', menuGroup:'⛶ Skizze gruppieren', menuUngroup:'⛶ Gruppe auflösen', menuUnrot:'⟲ Drehung zurücksetzen', group:'⛶ Gruppieren', groupT:'Zu einer Skizze gruppieren (Strg+G)', ungroup:'⛶ Auflösen', ungroupT:'Gruppe auflösen (Strg+Shift+G)', groupNeed:'Mindestens zwei Striche auswählen', grouped:'{n} Striche gruppiert', menuRemoveCheck:'☐ Checkbox entfernen',
+    menuOpenLink:'↗ Link öffnen', menuRemoveLink:'✕ Link entfernen', menuDup:'⧉ Duplizieren', menuNewNote:'🟨 Neue Notiz hier', menuAddCheck:'☑ Checkbox hinzufügen', menuGroup:'⛶ Gruppieren', menuUngroup:'⛶ Gruppe auflösen', menuUnrot:'⟲ Drehung zurücksetzen', group:'⛶ Gruppieren', groupT:'Skizzen und Bilder gruppieren (Strg+G)', ungroup:'⛶ Auflösen', ungroupT:'Gruppe auflösen (Strg+Shift+G)', groupNeed:'Mindestens zwei Skizzen oder Bilder auswählen', grouped:'{n} Teile gruppiert', menuRemoveCheck:'☐ Checkbox entfernen',
     kCtrl:'Strg', kDel:'Entf', dlgLink:'Wohin soll der Link führen?',
     dlgLinkSub:'Webadresse, Mail-Adresse oder Datei-Pfad – Enter bestätigt.', linkBad:'⚠ Das ist keine gültige Adresse', linkSet:'🔗 Link gesetzt', undoT:'Rückgängig (Strg+Z)', redoT:'Wiederholen (Strg+Y)', searchPh:'Suchen…',
     zoomOutT:'Herauszoomen', zoomT:'Auf 100 % setzen', zoomInT:'Hineinzoomen', fit:'⤢ Alles', fitT:'Alles zeigen (0)',
@@ -396,7 +397,7 @@ const I18N = {
     image:'🖼 Image', imageT:'Add an image – or drag it onto the board / paste with Ctrl+V', imageAdded:'{n} image(s) added',
     imageFail:'Could not read the image',
     linkBtnT:'Set link (Ctrl+K)', menuAddLink:'🔗 Add link…', menuEditLink:'🔗 Edit link…',
-    menuOpenLink:'↗ Open link', menuRemoveLink:'✕ Remove link', menuDup:'⧉ Duplicate', menuNewNote:'🟨 New note here', menuAddCheck:'☑ Add checkbox', menuGroup:'⛶ Group drawing', menuUngroup:'⛶ Ungroup', menuUnrot:'⟲ Reset rotation', group:'⛶ Group', groupT:'Group into one drawing (Ctrl+G)', ungroup:'⛶ Ungroup', ungroupT:'Ungroup (Ctrl+Shift+G)', groupNeed:'Select at least two strokes', grouped:'{n} strokes grouped', menuRemoveCheck:'☐ Remove checkbox',
+    menuOpenLink:'↗ Open link', menuRemoveLink:'✕ Remove link', menuDup:'⧉ Duplicate', menuNewNote:'🟨 New note here', menuAddCheck:'☑ Add checkbox', menuGroup:'⛶ Group', menuUngroup:'⛶ Ungroup', menuUnrot:'⟲ Reset rotation', group:'⛶ Group', groupT:'Group drawings and images (Ctrl+G)', ungroup:'⛶ Ungroup', ungroupT:'Ungroup (Ctrl+Shift+G)', groupNeed:'Select at least two drawings or images', grouped:'{n} parts grouped', menuRemoveCheck:'☐ Remove checkbox',
     kCtrl:'Ctrl', kDel:'Del', dlgLink:'Where should the link go?',
     dlgLinkSub:'Web address, email address or file path – Enter confirms.', linkBad:'⚠ That is not a valid address', linkSet:'🔗 Link set', undoT:'Undo (Ctrl+Z)', redoT:'Redo (Ctrl+Y)', searchPh:'Search…',
     zoomOutT:'Zoom out', zoomT:'Reset to 100 %', zoomInT:'Zoom in', fit:'⤢ Fit', fitT:'Show everything (0)',
@@ -1055,7 +1056,13 @@ function buildPart(parent, q) {
   const w = +q.w, h = +q.h, sx = w / (+q.vw || w || 1), sy = h / (+q.vh || h || 1);
   g.setAttribute('transform', `translate(${+q.x + w / 2} ${+q.y + h / 2}) rotate(${+q.rot || 0}) translate(${-w / 2} ${-h / 2}) scale(${sx} ${sy})`);
   if (Array.isArray(q.parts)) for (const c of q.parts) buildPart(g, c);
-  else {
+  else if (q.pt === 'image') {                     // Bild/Screenshot in der Gruppe
+    const im = document.createElementNS(SVGNS, 'image');
+    im.setAttribute('width', +q.vw || w); im.setAttribute('height', +q.vh || h);
+    im.setAttribute('preserveAspectRatio', 'none');
+    if (q.src && !q.src.startsWith('ref:')) im.setAttribute('href', q.src);   // ref: = lädt noch aus dem Live-Board
+    g.appendChild(im);
+  } else {
     const p = document.createElementNS(SVGNS, 'path'), hp = document.createElementNS(SVGNS, 'path');
     p.setAttribute('class', 'ink'); hp.setAttribute('class', 'hitp');
     paintInk(p, hp, q); g.append(p, hp);
@@ -1071,12 +1078,17 @@ function rotBox(it) {
 }
 const normRot = r => { r = ((r % 360) + 540) % 360 - 180; return Math.abs(r) < 0.01 ? 0 : +r.toFixed(2); };
 function groupSel() {
-  const items = board.items.filter(i => sel.has(i.id) && i.type === 'draw');
+  const items = board.items.filter(i => sel.has(i.id) && (i.type === 'draw' || i.type === 'image'));
   if (items.length < 2) { setStatus(t('groupNeed')); return; }
   const bx = items.map(rotBox);
   const x1 = Math.min(...bx.map(b => b.x1)), y1 = Math.min(...bx.map(b => b.y1));
   const w = Math.max(...bx.map(b => b.x2)) - x1, h = Math.max(...bx.map(b => b.y2)) - y1;
-  const parts = items.map(i => { const { id, type, url, ...rest } = i; return { ...rest, x: i.x - x1, y: i.y - y1 }; });
+  const parts = items.map(i => {
+    const { id, type, url, ...rest } = i;
+    const q = { ...rest, x: i.x - x1, y: i.y - y1 };
+    if (type === 'image') { q.pt = 'image'; q.vw = i.w; q.vh = i.h; }
+    return q;
+  });
   const same = k => items.every(i => i[k] === items[0][k]) ? items[0][k] : undefined;
   const g = { id: uid(), type: 'draw', x: x1, y: y1, w, h, vw: w, vh: h, parts, color: same('color'), sw: same('sw') };
   const ids = new Set(items.map(i => i.id));
@@ -1100,6 +1112,7 @@ function ungroupSel() {
       const cx = gcx + lx * c - ly * s, cy = gcy + lx * s + ly * c;
       const n = { ...q, id: uid(), type: 'draw', x: cx - w / 2, y: cy - h / 2, w, h, rot: normRot((q.rot || 0) + (g.rot || 0)) };
       if (!n.rot) delete n.rot;
+      if (n.pt === 'image') { n.type = 'image'; delete n.pt; delete n.vw; delete n.vh; delete n.color; delete n.sw; }
       newSel.add(n.id); return n;
     });
     board.items.splice(board.items.indexOf(g), 1, ...out);
@@ -1110,6 +1123,7 @@ function ungroupSel() {
 /** Farbe/Stärke auch in Gruppen (neue Objekte, damit Kopien nicht mitändern) */
 function restyle(it, color, sw) {
   const n = { ...it };
+  if (n.pt === 'image') return n;                  // Bilder haben keine Strichfarbe
   if (color) n.color = color;
   if (sw) {
     n.sw = sw;
@@ -1430,6 +1444,8 @@ function updateCtx() {
     h += `<button data-act="front" title="${t('frontT')}">${t('front')}</button>`;
     h += `<button data-act="dup" title="${t('dupT')}">⧉</button>`;
   } else if (items.length) {
+    if (items.length >= 2 && items.every(i => i.type === 'draw' || i.type === 'image'))   // Bilder (+ Skizzen) gruppieren
+      h += `<button data-act="group" title="${t('groupT')}">${t('group')}</button><span class="sep"></span>`;
     const txt = items.filter(i => DEF[i.type]);   // nur Notiz/Text/Rahmen haben Farbe + Schrift
     if (txt.length) {
       for (const k of COLOR_ORDER) {
@@ -1535,7 +1551,7 @@ function openMenu(id, cx, cy) {
     h += sep;
   }
   if (it && it.type === 'draw') {
-    if ([...sel].filter(x => byId(x)?.type === 'draw').length >= 2) h += b('group', t('menuGroup'), t('kCtrl') + '+G');
+    if ([...sel].filter(x => ['draw', 'image'].includes(byId(x)?.type)).length >= 2) h += b('group', t('menuGroup'), t('kCtrl') + '+G');
     if (it.parts) h += b('ungroup', t('menuUngroup'), t('kCtrl') + '+Shift+G');
   }
   if (it && it.rot) h += b('unrot', t('menuUnrot'));
@@ -2109,16 +2125,40 @@ function livePush(s, d) {
     if (Object.keys(up).length) s.F.update(s.root, up).catch(liveError);
   }).catch(liveError);
 }
+async function imgRef(s, src) {                // Bild einmal hochladen, Kennung zurück
+  let k = s.refOf.get(src);
+  if (!k) { k = toHex(await crypto.subtle.digest('SHA-256', te.encode(src))).slice(0, 32); s.refOf.set(src, k); s.imgs.set(k, src); }
+  if (!s.uploaded.has(k)) { s.uploaded.add(k); s.F.set(s.R('images/' + k), await seal(s.key, src)).catch(liveError); }
+  return k;
+}
+async function partsOut(s, parts) {            // Bilder in Gruppen → ref:
+  const out = [];
+  for (const q of parts) {
+    if (Array.isArray(q.parts)) out.push({ ...q, parts: await partsOut(s, q.parts) });
+    else if (q.pt === 'image' && q.src && q.src.startsWith('data:')) out.push({ ...q, src: 'ref:' + await imgRef(s, q.src) });
+    else out.push(q);
+  }
+  return out;
+}
+function partsIn(s, parts) {                   // ref: → Bild aus dem Speicher, sonst nachladen
+  return parts.map(q => {
+    if (Array.isArray(q.parts)) return { ...q, parts: partsIn(s, q.parts) };
+    if (q.pt === 'image' && typeof q.src === 'string' && q.src.startsWith('ref:')) {
+      const k = q.src.slice(4);
+      if (s.imgs.has(k)) return { ...q, src: s.imgs.get(k) };
+      liveLoadImg(s, k);
+    }
+    return q;
+  });
+}
+const partsHasRef = (parts, ref) => parts.some(q => Array.isArray(q.parts) ? partsHasRef(q.parts, ref) : q.src === ref);
 async function sealItem(s, json) {
   const o = JSON.parse(json);
   if (o.type === 'image') {
-    if (o.src && o.src.startsWith('data:')) {
-      let k = s.refOf.get(o.src);
-      if (!k) { k = toHex(await crypto.subtle.digest('SHA-256', te.encode(o.src))).slice(0, 32); s.refOf.set(o.src, k); s.imgs.set(k, o.src); }
-      if (!s.uploaded.has(k)) { s.uploaded.add(k); s.F.set(s.R('images/' + k), await seal(s.key, o.src)).catch(liveError); }
-      o.src = 'ref:' + k;
-    } else if (!o.src && s.idRef.has(o.id)) o.src = 'ref:' + s.idRef.get(o.id);
+    if (o.src && o.src.startsWith('data:')) o.src = 'ref:' + await imgRef(s, o.src);
+    else if (!o.src && s.idRef.has(o.id)) o.src = 'ref:' + s.idRef.get(o.id);
   }
+  if (Array.isArray(o.parts)) o.parts = await partsOut(s, o.parts);
   return seal(s.key, JSON.stringify(o));
 }
 async function liveItemIn(s, id, val) {
@@ -2136,6 +2176,7 @@ async function liveItemIn(s, id, val) {
     const k = o.src.slice(4);
     if (s.imgs.has(k)) o.src = s.imgs.get(k); else { o.src = ''; s.idRef.set(o.id, k); liveLoadImg(s, k); }
   }
+  if (Array.isArray(o.parts)) o.parts = partsIn(s, o.parts);
   const now = byId(id);
   if (now && itemJson(now) !== lastState.items.get(id)) return;  // eigene Änderung läuft noch → eigene gewinnt
   upsertItem(o);
@@ -2164,9 +2205,14 @@ function liveLoadImg(s, k) {
     const src = await unseal(s.key, sn.val());
     s.imgs.set(k, src); s.refOf.set(src, k); s.uploaded.add(k);
     if (live !== s) return;
-    for (const it of board.items) if (it.type === 'image' && !it.src && s.idRef.get(it.id) === k) {
-      const clean = itemJson(it) === lastState.items.get(it.id);
-      it.src = src; if (clean) lastState.items.set(it.id, itemJson(it));
+    for (const it of board.items) {
+      if (it.type === 'image' && !it.src && s.idRef.get(it.id) === k) {
+        const clean = itemJson(it) === lastState.items.get(it.id);
+        it.src = src; if (clean) lastState.items.set(it.id, itemJson(it));
+      } else if (Array.isArray(it.parts) && partsHasRef(it.parts, 'ref:' + k)) {   // Bild in einer Gruppe
+        const clean = itemJson(it) === lastState.items.get(it.id);
+        it.parts = partsIn(s, it.parts); if (clean) lastState.items.set(it.id, itemJson(it));
+      }
     }
     liveRender();
   }).catch(liveError);
