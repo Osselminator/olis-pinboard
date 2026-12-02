@@ -511,7 +511,7 @@ const DEF = {
   text:  { w:260, h:46,  color:'white',  fs:26, text:'' },
   frame: { w:660, h:440, color:'gray',   fs:16, text:'Neuer Bereich' },
 };
-const PEN = { ink:'var(--txt)', red:'#e5484d', orange:'#f08c00', green:'#2f9e44', blue:'#3b6cff', purple:'#8e4ec6', dark:'#2b2d36' };
+const PEN = { ink:'var(--txt)', black:'#111216', red:'#e5484d', orange:'#f08c00', green:'#2f9e44', blue:'#3b6cff', purple:'#8e4ec6', dark:'#2b2d36' };
 const PEN_PICK = Object.entries(PEN).filter(([k]) => k !== 'dark'); // "dark" = Standardtinte auf Notizen
 const PENW = { S:2, M:4, L:9 };
 let penMode = false, penColor = 'ink', penWidth = 4, penTool = 'pen';   // penTool: pen | brush | quill
