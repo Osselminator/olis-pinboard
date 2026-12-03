@@ -573,7 +573,7 @@ if (IS_TOUCH) document.body.classList.add('touch');
 const IS_PHONE = IS_TOUCH || (navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
   || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 if (IS_PHONE) document.body.classList.add('touch');
-const BUILD = '2026-12-03e';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
+const BUILD = '2026-12-03f';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
 const MAC_HELP = {
   de: '<tr><td>Trackpad</td><td>Zwei Finger wischen = verschieben · auseinanderziehen = zoomen</td></tr><tr><td><kbd>Ctrl</kbd>+Klick</td><td>Wie Rechtsklick (Menü)</td></tr>',
   en: '<tr><td>Trackpad</td><td>Two-finger swipe = move · pinch = zoom</td></tr><tr><td><kbd>Ctrl</kbd>+click</td><td>Same as right-click (menu)</td></tr>' };
@@ -2176,7 +2176,8 @@ async function exportBoard() {
   };
   const viaShare = async () => {    // Handy: Teilen-Menü (OneDrive, Mail, …)
     if (!navigator.canShare) { why = why || 'no share API'; return 'fail'; }
-    const files = [new File([data], base + '.json', { type: 'application/json' }), new File([data], base + '.txt', { type: 'text/plain' })];
+    // Chrome prüft den Dateityp erst beim Teilen (NotAllowedError) und erlaubt kein .json → immer als .txt (Inhalt bleibt JSON)
+    const files = [new File([data], base + '.txt', { type: 'text/plain' })];
     const f = files.find(x => { try { return navigator.canShare({ files: [x] }); } catch (e) { return false; } });
     if (!f) { why = 'canShare=false'; return 'fail'; }
     try { await navigator.share({ files: [f], title: board.name }); setStatus(t('exported')); return 'ok'; }
