@@ -558,6 +558,9 @@ const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
 // Handy/Tablet: grober Zeiger, oder Touchscreen ohne Maus (manche Geräte melden "fine")
 const IS_TOUCH = matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && !matchMedia('(any-pointer: fine)').matches);
 if (IS_TOUCH) document.body.classList.add('touch');
+// echtes Handy/Tablet (auch wenn es sich als "fine pointer" meldet) – für Speichern über das Teilen-Menü
+const IS_PHONE = IS_TOUCH || (navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
+  || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 const MAC_HELP = {
   de: '<tr><td>Trackpad</td><td>Zwei Finger wischen = verschieben · auseinanderziehen = zoomen</td></tr><tr><td><kbd>Ctrl</kbd>+Klick</td><td>Wie Rechtsklick (Menü)</td></tr>',
   en: '<tr><td>Trackpad</td><td>Two-finger swipe = move · pinch = zoom</td></tr><tr><td><kbd>Ctrl</kbd>+click</td><td>Same as right-click (menu)</td></tr>' };
@@ -2146,30 +2149,34 @@ async function exportBoard() {
   const data = JSON.stringify({ app: 'brainstorm-board', version: 1, exported: new Date().toISOString(), board: { ...board, live: undefined } }, null, 1);
   const base = board.name.replace(/[\\/:*?"<>|]+/g, '_') + '.pinboard';
   let why = '';
-  // 1) Chrome/Edge: echter "Speichern unter"-Dialog (Ordner frei wählbar, z.B. OneDrive; merkt sich den letzten Ordner)
-  if (window.showSaveFilePicker) {
+  // Rückgabe: 'ok' | 'abort' | 'fail' (why = Grund)
+  const viaPicker = async () => {   // Chrome/Edge am PC: echter "Speichern unter"-Dialog, merkt sich den Ordner
+    if (!window.showSaveFilePicker) return 'fail';
     try {
       const h = await showSaveFilePicker({ id: 'pinboard', startIn: 'documents', suggestedName: base + '.json',
         types: [{ description: 'Pinboard', accept: { 'application/json': ['.json'] } }] });
       const w = await h.createWritable(); await w.write(data); await w.close();
-      setStatus(t('savedAs', { name: h.name })); return;
-    } catch (e) { if (e.name === 'AbortError') return; why = e.name; }
-  }
-  // 2) Handy: Teilen-Menü (OneDrive, Mail, …)
-  if (navigator.canShare) {
+      setStatus(t('savedAs', { name: h.name })); return 'ok';
+    } catch (e) { if (e.name === 'AbortError') return 'abort'; why = e.name; return 'fail'; }
+  };
+  const viaShare = async () => {    // Handy: Teilen-Menü (OneDrive, Mail, …)
+    if (!navigator.canShare) { why = why || 'no share API'; return 'fail'; }
     const files = [new File([data], base + '.json', { type: 'application/json' }), new File([data], base + '.txt', { type: 'text/plain' })];
     const f = files.find(x => { try { return navigator.canShare({ files: [x] }); } catch (e) { return false; } });
-    if (f) {
-      try { await navigator.share({ files: [f], title: board.name }); setStatus(t('exported')); return; }
-      catch (e) { if (e.name === 'AbortError') return; why = e.name; }   // abgebrochen = nichts tun
-    } else why = 'canShare=false';
-  } else if (!why) why = 'no share API';
-  // 3) normaler Download, mit Grund, warum Teilen/Dialog nicht ging
+    if (!f) { why = 'canShare=false'; return 'fail'; }
+    try { await navigator.share({ files: [f], title: board.name }); setStatus(t('exported')); return 'ok'; }
+    catch (e) { if (e.name === 'AbortError') return 'abort'; why = e.name; return 'fail'; }
+  };
+  // Handy/Tablet: zuerst Teilen-Menü (Android-Chrome hat auch einen Speichern-Dialog, der zeigt aber nur "Downloads")
+  const r = IS_PHONE ? await viaShare() : await viaPicker();
+  if (r !== 'fail') return;
+  if (!IS_PHONE && (await viaShare()) !== 'fail') return;
+  // normaler Download, mit Grund, warum Teilen/Dialog nicht ging
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
   a.download = base + '.json';
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  if (IS_TOUCH) setStatus(t('shareFail', { why }), true); else setStatus(t('exported'));
+  if (IS_PHONE) setStatus(t('shareFail', { why }), true); else setStatus(t('exported'));
 }
 $('bExport').onclick = exportBoard;
 
