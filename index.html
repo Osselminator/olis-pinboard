@@ -221,14 +221,25 @@
 
   /* Handy & Tablet: kein Browser-Zoom, größere Griffe, schmale Leisten */
   body { touch-action:manipulation; -webkit-touch-callout:none; }
-  /* Finger: großes Menü links, große Knöpfe */
-  body.touch #menu { width:min(340px, calc(100vw - 16px)); max-height:calc(100vh - 16px); overflow-y:auto; padding:8px; border-radius:16px; }
-  body.touch #menu button { font-size:18px; padding:13px 14px; justify-content:flex-start; }
-  body.touch #menu kbd { display:none; }
-  body.touch #menu .sep { margin:6px 8px; }
-  body.touch #toolbar button, body.touch #toolbar select { font-size:19px; min-height:42px; min-width:42px; }
-  body.touch #ctx button, body.touch #penbar button { font-size:18px; min-height:42px; min-width:42px; }
-  body.touch .sw { width:30px; height:30px; }
+  /* Finger: Menü bildschirmfüllend, alle Größen nach Bildschirm (vmin = kürzere Seite) */
+  #menu.big { left:0 !important; top:0 !important; right:0; bottom:0; width:auto; min-width:0; border-radius:0;
+    padding:max(12px, 3vmin); font-size:clamp(20px, 6.8vmin, 52px); overflow-y:auto; }
+  #menu.big.show { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); grid-template-rows:auto;
+    grid-auto-rows:minmax(20vmin, 34vmin); gap:max(8px, 2.2vmin); align-content:stretch; }
+  @media (orientation:landscape) { #menu.big.show { grid-template-columns:repeat(4, minmax(0, 1fr)); } }
+  #menu.big button { flex-direction:column; justify-content:center; align-items:center; gap:1.2vmin; font-size:inherit;
+    padding:2vmin; border-radius:max(10px, 2.4vmin); background:rgba(127,127,127,.13); text-align:center; line-height:1.2; min-width:0; overflow-wrap:anywhere; hyphens:auto; }
+  #menu.big button:active { background:rgba(127,127,127,.3); }
+  #menu.big .mi { font-size:1.7em; line-height:1; }
+  #menu.big .sep, #menu.big kbd { display:none; }
+  #menu.big .mhead { grid-column:1 / -1; display:flex; align-items:center; justify-content:space-between;
+    font-weight:700; padding:0 1vmin; min-height:12vmin; }
+  #menu.big .mhead button { flex:none; width:13vmin; height:13vmin; min-width:44px; min-height:44px; font-size:1.3em; padding:0; }
+  body.touch #toolbar button, body.touch #toolbar select { font-size:clamp(19px, 5vmin, 34px); min-height:clamp(42px, 11vmin, 72px); min-width:clamp(42px, 11vmin, 72px); }
+  body.touch #search { font-size:clamp(16px, 4.2vmin, 28px); min-height:clamp(40px, 10vmin, 64px); }
+  body.touch #ctx button, body.touch #penbar button { font-size:clamp(18px, 4.8vmin, 32px); min-height:clamp(42px, 11vmin, 72px); min-width:clamp(42px, 11vmin, 72px); }
+  body.touch .sw { width:clamp(30px, 7.5vmin, 48px); height:clamp(30px, 7.5vmin, 48px); }
+  body.touch #help { font-size:clamp(15px, 3.8vmin, 24px); }
   @media (pointer:coarse) {
     .rz { width:22px; height:22px; right:-12px; bottom:-12px; }
     .rot { width:24px; height:24px; margin-left:-12px; top:-46px; }
@@ -346,7 +357,7 @@ const I18N = {
     image:'🖼 Bild', imageT:'Bild einfügen – oder aufs Board ziehen / mit Strg+V einfügen', imageAdded:'{n} Bild(er) eingefügt',
     imageFail:'Bild konnte nicht gelesen werden',
     linkBtnT:'Link setzen (Strg+K)', menuAddLink:'🔗 Link hinzufügen…', menuEditLink:'🔗 Link ändern…',
-    menuOpenLink:'↗ Link öffnen', menuRemoveLink:'✕ Link entfernen', menuDup:'⧉ Duplizieren', menuNewNote:'🟨 Neue Notiz hier', menuEdit:'✎ Text bearbeiten', menuText:'𝐓 Text hier', menuFrame:'▭ Rahmen hier', menuPen:'✏️ Zeichnen', menuImage:'🖼 Bild einfügen', menuUndo:'↶ Rückgängig', menuRedo:'↷ Wiederholen', menuPdf:'📄 Als PDF speichern', menuLive:'📡 Live / Teilen', menuHelp:'❔ Hilfe', menuAddCheck:'☑ Checkbox hinzufügen', menuGroup:'⛶ Gruppieren', menuUngroup:'⛶ Gruppe auflösen', menuUnrot:'⟲ Drehung zurücksetzen', group:'⛶ Gruppieren', groupT:'Skizzen und Bilder gruppieren (Strg+G)', ungroup:'⛶ Auflösen', ungroupT:'Gruppe auflösen (Strg+Shift+G)', groupNeed:'Mindestens zwei Skizzen oder Bilder auswählen', grouped:'{n} Teile gruppiert', menuRemoveCheck:'☐ Checkbox entfernen',
+    menuOpenLink:'↗ Link öffnen', menuRemoveLink:'✕ Link entfernen', menuDup:'⧉ Duplizieren', menuNewNote:'🟨 Neue Notiz hier', menuTitle:'Menü', menuEdit:'✎ Text bearbeiten', menuText:'𝐓 Text hier', menuFrame:'▭ Rahmen hier', menuPen:'✏️ Zeichnen', menuImage:'🖼 Bild einfügen', menuUndo:'↶ Rückgängig', menuRedo:'↷ Wiederholen', menuPdf:'📄 Als PDF speichern', menuLive:'📡 Live / Teilen', menuHelp:'❔ Hilfe', menuAddCheck:'☑ Checkbox hinzufügen', menuGroup:'⛶ Gruppieren', menuUngroup:'⛶ Gruppe auflösen', menuUnrot:'⟲ Drehung zurücksetzen', group:'⛶ Gruppieren', groupT:'Skizzen und Bilder gruppieren (Strg+G)', ungroup:'⛶ Auflösen', ungroupT:'Gruppe auflösen (Strg+Shift+G)', groupNeed:'Mindestens zwei Skizzen oder Bilder auswählen', grouped:'{n} Teile gruppiert', menuRemoveCheck:'☐ Checkbox entfernen',
     kCtrl:'Strg', kDel:'Entf', dlgLink:'Wohin soll der Link führen?',
     dlgLinkSub:'Webadresse, Mail-Adresse oder Datei-Pfad – Enter bestätigt.', linkBad:'⚠ Das ist keine gültige Adresse', linkSet:'🔗 Link gesetzt', undoT:'Rückgängig (Strg+Z)', redoT:'Wiederholen (Strg+Y)', searchPh:'Suchen…',
     zoomOutT:'Herauszoomen', zoomT:'Auf 100 % setzen', zoomInT:'Hineinzoomen', fit:'⤢ Alles', fitT:'Alles zeigen (0)',
@@ -444,7 +455,7 @@ const I18N = {
     image:'🖼 Image', imageT:'Add an image – or drag it onto the board / paste with Ctrl+V', imageAdded:'{n} image(s) added',
     imageFail:'Could not read the image',
     linkBtnT:'Set link (Ctrl+K)', menuAddLink:'🔗 Add link…', menuEditLink:'🔗 Edit link…',
-    menuOpenLink:'↗ Open link', menuRemoveLink:'✕ Remove link', menuDup:'⧉ Duplicate', menuNewNote:'🟨 New note here', menuEdit:'✎ Edit text', menuText:'𝐓 Text here', menuFrame:'▭ Frame here', menuPen:'✏️ Draw', menuImage:'🖼 Insert image', menuUndo:'↶ Undo', menuRedo:'↷ Redo', menuPdf:'📄 Save as PDF', menuLive:'📡 Live / share', menuHelp:'❔ Help', menuAddCheck:'☑ Add checkbox', menuGroup:'⛶ Group', menuUngroup:'⛶ Ungroup', menuUnrot:'⟲ Reset rotation', group:'⛶ Group', groupT:'Group drawings and images (Ctrl+G)', ungroup:'⛶ Ungroup', ungroupT:'Ungroup (Ctrl+Shift+G)', groupNeed:'Select at least two drawings or images', grouped:'{n} parts grouped', menuRemoveCheck:'☐ Remove checkbox',
+    menuOpenLink:'↗ Open link', menuRemoveLink:'✕ Remove link', menuDup:'⧉ Duplicate', menuNewNote:'🟨 New note here', menuTitle:'Menu', menuEdit:'✎ Edit text', menuText:'𝐓 Text here', menuFrame:'▭ Frame here', menuPen:'✏️ Draw', menuImage:'🖼 Insert image', menuUndo:'↶ Undo', menuRedo:'↷ Redo', menuPdf:'📄 Save as PDF', menuLive:'📡 Live / share', menuHelp:'❔ Help', menuAddCheck:'☑ Add checkbox', menuGroup:'⛶ Group', menuUngroup:'⛶ Ungroup', menuUnrot:'⟲ Reset rotation', group:'⛶ Group', groupT:'Group drawings and images (Ctrl+G)', ungroup:'⛶ Ungroup', ungroupT:'Ungroup (Ctrl+Shift+G)', groupNeed:'Select at least two drawings or images', grouped:'{n} parts grouped', menuRemoveCheck:'☐ Remove checkbox',
     kCtrl:'Ctrl', kDel:'Del', dlgLink:'Where should the link go?',
     dlgLinkSub:'Web address, email address or file path – Enter confirms.', linkBad:'⚠ That is not a valid address', linkSet:'🔗 Link set', undoT:'Undo (Ctrl+Z)', redoT:'Redo (Ctrl+Y)', searchPh:'Search…',
     zoomOutT:'Zoom out', zoomT:'Reset to 100 %', zoomInT:'Zoom in', fit:'⤢ Fit', fitT:'Show everything (0)',
@@ -540,7 +551,8 @@ try { lang = localStorage.getItem(LANG_KEY) || 'en'; } catch (e) {}
 if (!I18N[lang]) lang = 'en';
 /* Mac: Tasten heißen dort ⌘ / ⌥ / ⌫, das Trackpad verschiebt mit zwei Fingern */
 const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
-const IS_TOUCH = matchMedia('(pointer: coarse)').matches;   // Handy/Tablet: Hinweis für Finger
+// Handy/Tablet: grober Zeiger, oder Touchscreen ohne Maus (manche Geräte melden "fine")
+const IS_TOUCH = matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && !matchMedia('(any-pointer: fine)').matches);
 if (IS_TOUCH) document.body.classList.add('touch');
 const MAC_HELP = {
   de: '<tr><td>Trackpad</td><td>Zwei Finger wischen = verschieben · auseinanderziehen = zoomen</td></tr><tr><td><kbd>Ctrl</kbd>+Klick</td><td>Wie Rechtsklick (Menü)</td></tr>',
@@ -1599,13 +1611,17 @@ async function editLink(id) {
 const menu = $('menu');
 let menuCtx = null;
 function closeMenu() { menu.classList.remove('show'); menuCtx = null; }
-function openMenu(id, cx, cy) {
+function openMenu(id, cx, cy, big = false) {      // big = per Finger geöffnet → bildschirmfüllend
   const it = id ? byId(id) : null;
   if (it && !sel.has(id)) { sel = new Set([id]); selLink = null; render(); }
-  const b = (act, label, key) => `<button data-m="${act}"><span>${label}</span>${key ? `<kbd>${key}</kbd>` : ''}</button>`;
+  const b = (act, label, key) => {
+    const m = big && /^(\S+)\s+(.+)$/u.exec(label);   // groß: Symbol oben, Text darunter
+    const inner = m && !/[\p{L}\p{N}]{2}/u.test(m[1]) ? `<span class="mi">${m[1]}</span><span>${m[2]}</span>` : `<span>${label}</span>`;
+    return `<button data-m="${act}">${inner}${key ? `<kbd>${key}</kbd>` : ''}</button>`;
+  };
   const sep = '<span class="sep"></span>';
-  let h = '';
-  if (IS_TOUCH && it && DEF[it.type]) h += b('edit', t('menuEdit')) + sep;   // Handy: Text bearbeiten
+  let h = big ? `<div class="mhead"><span>${it ? escapeHtml(((it.text || '').split('\n')[0] || t('ph_' + it.type) || '').slice(0, 28)) : t('menuTitle')}</span><button data-m="close">✕</button></div>` : '';
+  if (big && it && DEF[it.type]) h += b('edit', t('menuEdit')) + sep;   // Handy: Text bearbeiten
   if (it && it.type !== 'draw') {
     h += b('link', it.url ? t('menuEditLink') : t('menuAddLink'), t('kCtrl') + '+K');
     if (it.url) h += b('open', t('menuOpenLink')) + b('unlink', t('menuRemoveLink'));
@@ -1619,7 +1635,7 @@ function openMenu(id, cx, cy) {
   if (it && it.rot) h += b('unrot', t('menuUnrot'));
   if (it && (it.type === 'draw' || it.rot)) h += sep;
   if (it) h += b('dup', t('menuDup'), t('kCtrl') + '+D') + b('front', '⬆ ' + t('frontT')) + sep + b('del', '🗑 ' + t('delete'), t('kDel'));
-  else if (IS_TOUCH)                               // Handy: alles Wichtige an einer Stelle
+  else if (big)                                    // Handy: alles Wichtige an einer Stelle
     h += b('note', t('menuNewNote')) + b('text', t('menuText')) + b('frame', t('menuFrame')) + sep +
          b('pen', t('menuPen')) + b('image', t('menuImage')) + sep +
          b('undo', t('menuUndo')) + b('redo', t('menuRedo')) + b('fit', '⤢ ' + t('fitT').replace(/\s*\(0\)/, '')) + sep +
@@ -1627,20 +1643,21 @@ function openMenu(id, cx, cy) {
   else h += b('note', t('menuNewNote')) + b('fit', t('fitT').replace(/\s*\(0\)/, ''), '0');
   menu.innerHTML = h;
   menuCtx = { id, at: toWorld(cx, cy), t0: Date.now() };
+  menu.classList.toggle('big', big);
   menu.classList.add('show');
   const r = menu.getBoundingClientRect();
-  if (IS_TOUCH) {                                  // linksbündig, in Fingerhöhe
-    menu.style.left = '8px';
-    menu.style.top = clamp(cy - 24, 8, Math.max(8, innerHeight - r.height - 8)) + 'px';
-  } else {
+  if (big) { menu.style.left = menu.style.top = ''; menu.scrollTop = 0; }
+  else {
     menu.style.left = Math.min(cx, innerWidth - r.width - 8) + 'px';
     menu.style.top = Math.min(cy, innerHeight - r.height - 8) + 'px';
   }
 }
 menu.addEventListener('pointerdown', e => e.stopPropagation());
 menu.addEventListener('click', e => {
-  const btn = e.target.closest('button'); if (!btn || !menuCtx) return;
-  if (Date.now() - menuCtx.t0 < 300) return;      // Loslassen nach langem Drücken ist kein Klick
+  const btn = e.target.closest('button');
+  if (!menuCtx || Date.now() - menuCtx.t0 < 300) return;   // Loslassen nach langem Drücken ist kein Klick
+  if (!btn) { if (menu.classList.contains('big') && e.target === menu) closeMenu(); return; }   // freie Fläche = schließen
+  if (btn.dataset.m === 'close') { closeMenu(); return; }
   const { id, at } = menuCtx, it = id && byId(id), a = btn.dataset.m;
   closeMenu();
   if (a === 'link') editLink(id);
@@ -1890,10 +1907,10 @@ function longPress() {
   if (!l || penMode || touches.size !== 1 || !drag) return;
   if (drag.mode === 'move' && !drag.moved) {          // auf Element → Menü wie Rechtsklick
     const id = drag.id; drag = null; sel = new Set([id]); render();
-    openMenu(id, l.x, l.y);
+    openMenu(id, l.x, l.y, true);
   } else if (drag.mode === 'pan' && Math.hypot(l.x - drag.sx, l.y - drag.sy) < TAP_MOVE) {   // leer → Menü (neue Notiz = doppelt tippen)
     drag = null; viewport.classList.remove('panning');
-    openMenu(null, l.x, l.y);
+    openMenu(null, l.x, l.y, true);
   } else return;
   touchIgnore = true; tap = null;
   navigator.vibrate?.(15);
