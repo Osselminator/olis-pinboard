@@ -197,6 +197,8 @@
   body.dark button.on { background:#2f3a5c; }
   body.dark select, body.dark input[type=search] { background:#1e2026; border-color:#3a3d47; }
   body.dark #viewport { background-image: radial-gradient(#34363e 1.1px, transparent 1.2px); }
+  body.nogrid #viewport { background-image:none; }
+  #bGrid:not(.on) { opacity:.45; }
   body.dark .linkline { stroke:#8d91a0; }
   body.dark .linkline.sel { stroke:var(--accent); }
   body.dark #arr path { fill:#8d91a0; }
@@ -226,7 +228,8 @@
     padding:max(12px, 3vmin); font-size:clamp(20px, 6.8vmin, 52px); overflow-y:auto; }
   #menu.big.show { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); grid-template-rows:auto;
     grid-auto-rows:minmax(20vmin, 34vmin); gap:max(8px, 2.2vmin); align-content:stretch; }
-  @media (orientation:landscape) { #menu.big.show { grid-template-columns:repeat(4, minmax(0, 1fr)); } }
+  @media (orientation:landscape) { #menu.big.show { grid-template-columns:repeat(5, minmax(0, 1fr)); } }
+  #menu.big button, #menu.big button span { white-space:normal; }
   #menu.big button { flex-direction:column; justify-content:center; align-items:center; gap:1.2vmin; font-size:inherit;
     padding:2vmin; border-radius:max(10px, 2.4vmin); background:rgba(127,127,127,.13); text-align:center; line-height:1.2; min-width:0; overflow-wrap:anywhere; hyphens:auto; }
   #menu.big button:active { background:rgba(127,127,127,.3); }
@@ -323,6 +326,7 @@
     <button id="bExport" data-i="export" data-t="exportT"></button>
     <button id="bImport" data-i="import" data-t="importT"></button>
     <button id="bLang" style="font-weight:600"></button>
+    <button id="bGrid">▦</button>
     <button id="bTheme">🌙</button>
     <button id="bHelp" data-t="helpT">?</button>
   </div>
@@ -332,7 +336,7 @@
 <div id="penbar" class="group"></div>
 <div id="menu" class="group"></div>
 <div id="status"></div>
-<input type="file" id="fileIn" accept=".json,application/json" style="display:none">
+<input type="file" id="fileIn" accept=".json,.txt,application/json,text/plain" style="display:none">
 <input type="file" id="imgIn" accept="image/*" multiple style="display:none">
 
 <div id="dlgBack"><div id="dlg">
@@ -357,7 +361,7 @@ const I18N = {
     image:'🖼 Bild', imageT:'Bild einfügen – oder aufs Board ziehen / mit Strg+V einfügen', imageAdded:'{n} Bild(er) eingefügt',
     imageFail:'Bild konnte nicht gelesen werden',
     linkBtnT:'Link setzen (Strg+K)', menuAddLink:'🔗 Link hinzufügen…', menuEditLink:'🔗 Link ändern…',
-    menuOpenLink:'↗ Link öffnen', menuRemoveLink:'✕ Link entfernen', menuDup:'⧉ Duplizieren', menuNewNote:'🟨 Neue Notiz hier', menuTitle:'Menü', menuEdit:'✎ Text bearbeiten', menuText:'𝐓 Text hier', menuFrame:'▭ Rahmen hier', menuPen:'✏️ Zeichnen', menuImage:'🖼 Bild einfügen', menuUndo:'↶ Rückgängig', menuRedo:'↷ Wiederholen', menuPdf:'📄 Als PDF speichern', menuLive:'📡 Live / Teilen', menuHelp:'❔ Hilfe', menuAddCheck:'☑ Checkbox hinzufügen', menuGroup:'⛶ Gruppieren', menuUngroup:'⛶ Gruppe auflösen', menuUnrot:'⟲ Drehung zurücksetzen', group:'⛶ Gruppieren', groupT:'Skizzen und Bilder gruppieren (Strg+G)', ungroup:'⛶ Auflösen', ungroupT:'Gruppe auflösen (Strg+Shift+G)', groupNeed:'Mindestens zwei Skizzen oder Bilder auswählen', grouped:'{n} Teile gruppiert', menuRemoveCheck:'☐ Checkbox entfernen',
+    menuOpenLink:'↗ Link öffnen', menuRemoveLink:'✕ Link entfernen', menuDup:'⧉ Duplizieren', menuNewNote:'🟨 Neue Notiz hier', menuTitle:'Menü', menuEdit:'✎ Text bearbeiten', menuText:'𝐓 Text hier', menuFrame:'▭ Rahmen hier', menuPen:'✏️ Zeichnen', menuImage:'🖼 Bild einfügen', menuUndo:'↶ Rückgängig', menuRedo:'↷ Wiederholen', menuPdf:'📄 Als PDF speichern', menuLive:'📡 Live / Teilen', menuHelp:'❔ Hilfe', menuExport:'💾 Speichern / teilen', menuImport:'📂 Öffnen', menuGridOff:'▦ Raster aus', menuGridOn:'▦ Raster an', gridHide:'Raster ausblenden', gridShow:'Raster einblenden', menuAddCheck:'☑ Checkbox hinzufügen', menuGroup:'⛶ Gruppieren', menuUngroup:'⛶ Gruppe auflösen', menuUnrot:'⟲ Drehung zurücksetzen', group:'⛶ Gruppieren', groupT:'Skizzen und Bilder gruppieren (Strg+G)', ungroup:'⛶ Auflösen', ungroupT:'Gruppe auflösen (Strg+Shift+G)', groupNeed:'Mindestens zwei Skizzen oder Bilder auswählen', grouped:'{n} Teile gruppiert', menuRemoveCheck:'☐ Checkbox entfernen',
     kCtrl:'Strg', kDel:'Entf', dlgLink:'Wohin soll der Link führen?',
     dlgLinkSub:'Webadresse, Mail-Adresse oder Datei-Pfad – Enter bestätigt.', linkBad:'⚠ Das ist keine gültige Adresse', linkSet:'🔗 Link gesetzt', undoT:'Rückgängig (Strg+Z)', redoT:'Wiederholen (Strg+Y)', searchPh:'Suchen…',
     zoomOutT:'Herauszoomen', zoomT:'Auf 100 % setzen', zoomInT:'Hineinzoomen', fit:'⤢ Alles', fitT:'Alles zeigen (0)',
@@ -455,7 +459,7 @@ const I18N = {
     image:'🖼 Image', imageT:'Add an image – or drag it onto the board / paste with Ctrl+V', imageAdded:'{n} image(s) added',
     imageFail:'Could not read the image',
     linkBtnT:'Set link (Ctrl+K)', menuAddLink:'🔗 Add link…', menuEditLink:'🔗 Edit link…',
-    menuOpenLink:'↗ Open link', menuRemoveLink:'✕ Remove link', menuDup:'⧉ Duplicate', menuNewNote:'🟨 New note here', menuTitle:'Menu', menuEdit:'✎ Edit text', menuText:'𝐓 Text here', menuFrame:'▭ Frame here', menuPen:'✏️ Draw', menuImage:'🖼 Insert image', menuUndo:'↶ Undo', menuRedo:'↷ Redo', menuPdf:'📄 Save as PDF', menuLive:'📡 Live / share', menuHelp:'❔ Help', menuAddCheck:'☑ Add checkbox', menuGroup:'⛶ Group', menuUngroup:'⛶ Ungroup', menuUnrot:'⟲ Reset rotation', group:'⛶ Group', groupT:'Group drawings and images (Ctrl+G)', ungroup:'⛶ Ungroup', ungroupT:'Ungroup (Ctrl+Shift+G)', groupNeed:'Select at least two drawings or images', grouped:'{n} parts grouped', menuRemoveCheck:'☐ Remove checkbox',
+    menuOpenLink:'↗ Open link', menuRemoveLink:'✕ Remove link', menuDup:'⧉ Duplicate', menuNewNote:'🟨 New note here', menuTitle:'Menu', menuEdit:'✎ Edit text', menuText:'𝐓 Text here', menuFrame:'▭ Frame here', menuPen:'✏️ Draw', menuImage:'🖼 Insert image', menuUndo:'↶ Undo', menuRedo:'↷ Redo', menuPdf:'📄 Save as PDF', menuLive:'📡 Live / share', menuHelp:'❔ Help', menuExport:'💾 Save / share', menuImport:'📂 Open', menuGridOff:'▦ Grid off', menuGridOn:'▦ Grid on', gridHide:'Hide grid', gridShow:'Show grid', menuAddCheck:'☑ Add checkbox', menuGroup:'⛶ Group', menuUngroup:'⛶ Ungroup', menuUnrot:'⟲ Reset rotation', group:'⛶ Group', groupT:'Group drawings and images (Ctrl+G)', ungroup:'⛶ Ungroup', ungroupT:'Ungroup (Ctrl+Shift+G)', groupNeed:'Select at least two drawings or images', grouped:'{n} parts grouped', menuRemoveCheck:'☐ Remove checkbox',
     kCtrl:'Ctrl', kDel:'Del', dlgLink:'Where should the link go?',
     dlgLinkSub:'Web address, email address or file path – Enter confirms.', linkBad:'⚠ That is not a valid address', linkSet:'🔗 Link set', undoT:'Undo (Ctrl+Z)', redoT:'Redo (Ctrl+Y)', searchPh:'Search…',
     zoomOutT:'Zoom out', zoomT:'Reset to 100 %', zoomInT:'Zoom in', fit:'⤢ Fit', fitT:'Show everything (0)',
@@ -1639,6 +1643,7 @@ function openMenu(id, cx, cy, big = false) {      // big = per Finger geöffnet 
     h += b('note', t('menuNewNote')) + b('text', t('menuText')) + b('frame', t('menuFrame')) + sep +
          b('pen', t('menuPen')) + b('image', t('menuImage')) + sep +
          b('undo', t('menuUndo')) + b('redo', t('menuRedo')) + b('fit', '⤢ ' + t('fitT').replace(/\s*\(0\)/, '')) + sep +
+         b('grid', t(gridOn ? 'menuGridOff' : 'menuGridOn')) + b('export', t('menuExport')) + b('import', t('menuImport')) +
          b('pdf', t('menuPdf')) + b('live', t('menuLive')) + b('help', t('menuHelp'));
   else h += b('note', t('menuNewNote')) + b('fit', t('fitT').replace(/\s*\(0\)/, ''), '0');
   menu.innerHTML = h;
@@ -1684,6 +1689,9 @@ menu.addEventListener('click', e => {
   else if (a === 'undo') undo();
   else if (a === 'redo') redo();
   else if (a === 'pdf') printBoard();
+  else if (a === 'grid') toggleGrid();
+  else if (a === 'export') exportBoard();
+  else if (a === 'import') $('fileIn').click();
   else if (a === 'live') $('bLive').click();
   else if (a === 'help') $('help').classList.add('show');
 });
@@ -2131,15 +2139,44 @@ $('search').addEventListener('input', e => {
   else setStatus('');
 });
 
-$('bExport').onclick = () => {
+/* Export: am Handy über das Teilen-Menü (z.B. direkt nach OneDrive), sonst normaler Download.
+   Android-Chrome teilt keine .json-Dateien, darum dort als .pinboard.txt (Inhalt bleibt JSON, Import nimmt beides). */
+async function exportBoard() {
   // ohne Live-Schlüssel exportieren
   const data = JSON.stringify({ app: 'brainstorm-board', version: 1, exported: new Date().toISOString(), board: { ...board, live: undefined } }, null, 1);
+  const base = board.name.replace(/[\\/:*?"<>|]+/g, '_') + '.pinboard';
+  if (IS_TOUCH && navigator.canShare) {
+    const files = [new File([data], base + '.json', { type: 'application/json' }), new File([data], base + '.txt', { type: 'text/plain' })];
+    const f = files.find(x => { try { return navigator.canShare({ files: [x] }); } catch (e) { return false; } });
+    if (f) {
+      try { await navigator.share({ files: [f], title: board.name }); setStatus(t('exported')); return; }
+      catch (e) { if (e.name === 'AbortError') return; }   // abgebrochen = nichts tun; anderer Fehler = Download
+    }
+  }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
-  a.download = board.name.replace(/[\\/:*?"<>|]+/g, '_') + '.pinboard.json';
+  a.download = base + '.json';
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   setStatus(t('exported'));
-};
+}
+$('bExport').onclick = exportBoard;
+
+/* Raster (Punkte im Hintergrund) ein/aus, wird gemerkt */
+const GRID_KEY = 'brainstorm-board.grid';
+function applyGrid(on) {
+  document.body.classList.toggle('nogrid', !on);
+  $('bGrid').classList.toggle('on', on);
+  $('bGrid').title = on ? t('gridHide') : t('gridShow');
+}
+let gridOn = true;
+try { gridOn = !(LS && LS.getItem(GRID_KEY) === 'off'); } catch (e) {}
+applyGrid(gridOn);
+function toggleGrid() {
+  gridOn = !gridOn;
+  try { LS && LS.setItem(GRID_KEY, gridOn ? 'on' : 'off'); } catch (e) {}
+  applyGrid(gridOn);
+}
+$('bGrid').onclick = toggleGrid;
 /* PDF-Export über den Druckdialog: Leisten weg, ganzes Board (oder Auswahl) auf eine A4-Seite.
    Text bleibt Text (scharf, durchsuchbar). Auch Drucken über das Browsermenü landet hier (beforeprint). */
 function preparePrint() {
@@ -2195,7 +2232,7 @@ $('fileIn').addEventListener('change', async e => {
     const o = JSON.parse(await f.text());
     const src = o.board || o;
     if (!Array.isArray(src.items)) throw new Error('Kein Board');
-    const b = newBoard(src.name || f.name.replace(/\.json$/i, ''));
+    const b = newBoard(src.name || f.name.replace(/(\.pinboard)?\.(json|txt)$/i, ''));
     b.items = src.items; b.links = Array.isArray(src.links) ? src.links : []; if (src.view) b.view = src.view;
     if (store.order.some(id => store.boards[id].name === b.name)) b.name += ' (Import)';
     store.boards[b.id] = b; store.order.push(b.id); switchBoard(b.id);
@@ -2256,6 +2293,7 @@ function applyLang() {
   $('bLang').title = t('langT');
   for (const [id, el] of els) { const it = byId(id); if (it && it.type !== 'draw') el.firstChild.dataset.ph = t('ph_' + it.type); }
   applyTheme(document.body.classList.contains('dark'));
+  applyGrid(gridOn);
   ctxSig = ''; updateCtx(); renderPenbar(); updateErase();
 }
 $('bLang').onclick = () => {
