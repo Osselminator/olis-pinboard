@@ -183,6 +183,17 @@
   #dlgOk:hover { filter:brightness(1.08); }
   #dlgOk.danger { background:#e5484d; }
   body.dark #dlgIn { border-color:#3a3d47; }
+  .sw[data-pen="white"], .sw[data-v="white"] { box-shadow:inset 0 0 0 1px #b9bcc6; }
+  /* Handy: Dialoge und Meldungen groß, nach Bildschirm skaliert */
+  body.touch #dlg { width:min(94vw, 680px); font-size:clamp(17px, 4.8vmin, 30px); padding:1.1em 1.1em .9em; border-radius:max(14px, 3vmin); }
+  body.touch #dlgMsg { font-size:1.15em; margin-bottom:.4em; }
+  body.touch #dlgSub { overflow-wrap:anywhere; }
+  body.touch #dlgIn { font-size:inherit; padding:.5em .6em; }
+  body.touch .dlgBtns { flex-wrap:wrap; gap:.5em; margin-top:.9em; }
+  body.touch .dlgBtns button { font-size:inherit; padding:.5em .9em; min-height:clamp(44px, 11vmin, 76px); flex:1 1 auto; }
+  body.touch #status { font-size:clamp(15px, 4vmin, 24px); left:50%; transform:translateX(-50%); bottom:max(14px, 3vmin);
+    background:var(--ui); color:var(--txt); padding:.4em .8em; border-radius:999px; box-shadow:0 4px 16px rgba(0,0,0,.18); max-width:92vw; text-align:center; }
+  body.touch #status:empty { display:none; }
   body.dark #dlgBack { background:rgba(0,0,0,.55); }
   #penbar .tool { font-size:17px; min-width:34px; }
   #penbar { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); z-index:21; display:none; }
@@ -361,7 +372,7 @@ const I18N = {
     image:'🖼 Bild', imageT:'Bild einfügen – oder aufs Board ziehen / mit Strg+V einfügen', imageAdded:'{n} Bild(er) eingefügt',
     imageFail:'Bild konnte nicht gelesen werden',
     linkBtnT:'Link setzen (Strg+K)', menuAddLink:'🔗 Link hinzufügen…', menuEditLink:'🔗 Link ändern…',
-    menuOpenLink:'↗ Link öffnen', menuRemoveLink:'✕ Link entfernen', menuDup:'⧉ Duplizieren', menuNewNote:'🟨 Neue Notiz hier', menuTitle:'Menü', menuEdit:'✎ Text bearbeiten', menuText:'𝐓 Text hier', menuFrame:'▭ Rahmen hier', menuPen:'✏️ Zeichnen', menuImage:'🖼 Bild einfügen', menuUndo:'↶ Rückgängig', menuRedo:'↷ Wiederholen', menuPdf:'📄 Als PDF speichern', menuLive:'📡 Live / Teilen', menuHelp:'❔ Hilfe', savedAs:'Gespeichert: {name}', shareFail:'Teilen ging nicht ({why}) – Datei wurde heruntergeladen',menuExport:'💾 Speichern / teilen', menuImport:'📂 Öffnen', menuGridOff:'▦ Raster aus', menuGridOn:'▦ Raster an', gridHide:'Raster ausblenden', gridShow:'Raster einblenden', menuAddCheck:'☑ Checkbox hinzufügen', menuGroup:'⛶ Gruppieren', menuUngroup:'⛶ Gruppe auflösen', menuUnrot:'⟲ Drehung zurücksetzen', group:'⛶ Gruppieren', groupT:'Skizzen und Bilder gruppieren (Strg+G)', ungroup:'⛶ Auflösen', ungroupT:'Gruppe auflösen (Strg+Shift+G)', groupNeed:'Mindestens zwei Skizzen oder Bilder auswählen', grouped:'{n} Teile gruppiert', menuRemoveCheck:'☐ Checkbox entfernen',
+    menuOpenLink:'↗ Link öffnen', menuRemoveLink:'✕ Link entfernen', menuDup:'⧉ Duplizieren', menuNewNote:'🟨 Neue Notiz hier', menuTitle:'Menü', menuEdit:'✎ Text bearbeiten', menuText:'𝐓 Text hier', menuFrame:'▭ Rahmen hier', menuPen:'✏️ Zeichnen', menuImage:'🖼 Bild einfügen', menuUndo:'↶ Rückgängig', menuRedo:'↷ Wiederholen', menuPdf:'📄 Als PDF speichern', menuLive:'📡 Live / Teilen', menuHelp:'❔ Hilfe', savedAs:'Gespeichert: {name}', shareFail:'Teilen ging nicht ({why}) – Datei wurde heruntergeladen', shareFailSub:'Bitte mach einen Screenshot davon für Claude', shareLink:'Link teilen', menuExport:'💾 Speichern / teilen', menuImport:'📂 Öffnen', menuGridOff:'▦ Raster aus', menuGridOn:'▦ Raster an', gridHide:'Raster ausblenden', gridShow:'Raster einblenden', menuAddCheck:'☑ Checkbox hinzufügen', menuGroup:'⛶ Gruppieren', menuUngroup:'⛶ Gruppe auflösen', menuUnrot:'⟲ Drehung zurücksetzen', group:'⛶ Gruppieren', groupT:'Skizzen und Bilder gruppieren (Strg+G)', ungroup:'⛶ Auflösen', ungroupT:'Gruppe auflösen (Strg+Shift+G)', groupNeed:'Mindestens zwei Skizzen oder Bilder auswählen', grouped:'{n} Teile gruppiert', menuRemoveCheck:'☐ Checkbox entfernen',
     kCtrl:'Strg', kDel:'Entf', dlgLink:'Wohin soll der Link führen?',
     dlgLinkSub:'Webadresse, Mail-Adresse oder Datei-Pfad – Enter bestätigt.', linkBad:'⚠ Das ist keine gültige Adresse', linkSet:'🔗 Link gesetzt', undoT:'Rückgängig (Strg+Z)', redoT:'Wiederholen (Strg+Y)', searchPh:'Suchen…',
     zoomOutT:'Herauszoomen', zoomT:'Auf 100 % setzen', zoomInT:'Hineinzoomen', fit:'⤢ Alles', fitT:'Alles zeigen (0)',
@@ -459,7 +470,7 @@ const I18N = {
     image:'🖼 Image', imageT:'Add an image – or drag it onto the board / paste with Ctrl+V', imageAdded:'{n} image(s) added',
     imageFail:'Could not read the image',
     linkBtnT:'Set link (Ctrl+K)', menuAddLink:'🔗 Add link…', menuEditLink:'🔗 Edit link…',
-    menuOpenLink:'↗ Open link', menuRemoveLink:'✕ Remove link', menuDup:'⧉ Duplicate', menuNewNote:'🟨 New note here', menuTitle:'Menu', menuEdit:'✎ Edit text', menuText:'𝐓 Text here', menuFrame:'▭ Frame here', menuPen:'✏️ Draw', menuImage:'🖼 Insert image', menuUndo:'↶ Undo', menuRedo:'↷ Redo', menuPdf:'📄 Save as PDF', menuLive:'📡 Live / share', menuHelp:'❔ Help', savedAs:'Saved: {name}', shareFail:'Sharing didn\'t work ({why}) – file was downloaded',menuExport:'💾 Save / share', menuImport:'📂 Open', menuGridOff:'▦ Grid off', menuGridOn:'▦ Grid on', gridHide:'Hide grid', gridShow:'Show grid', menuAddCheck:'☑ Add checkbox', menuGroup:'⛶ Group', menuUngroup:'⛶ Ungroup', menuUnrot:'⟲ Reset rotation', group:'⛶ Group', groupT:'Group drawings and images (Ctrl+G)', ungroup:'⛶ Ungroup', ungroupT:'Ungroup (Ctrl+Shift+G)', groupNeed:'Select at least two drawings or images', grouped:'{n} parts grouped', menuRemoveCheck:'☐ Remove checkbox',
+    menuOpenLink:'↗ Open link', menuRemoveLink:'✕ Remove link', menuDup:'⧉ Duplicate', menuNewNote:'🟨 New note here', menuTitle:'Menu', menuEdit:'✎ Edit text', menuText:'𝐓 Text here', menuFrame:'▭ Frame here', menuPen:'✏️ Draw', menuImage:'🖼 Insert image', menuUndo:'↶ Undo', menuRedo:'↷ Redo', menuPdf:'📄 Save as PDF', menuLive:'📡 Live / share', menuHelp:'❔ Help', savedAs:'Saved: {name}', shareFail:'Sharing didn\'t work ({why}) – file was downloaded', shareFailSub:'Please take a screenshot of this for Claude', shareLink:'Share link', menuExport:'💾 Save / share', menuImport:'📂 Open', menuGridOff:'▦ Grid off', menuGridOn:'▦ Grid on', gridHide:'Hide grid', gridShow:'Show grid', menuAddCheck:'☑ Add checkbox', menuGroup:'⛶ Group', menuUngroup:'⛶ Ungroup', menuUnrot:'⟲ Reset rotation', group:'⛶ Group', groupT:'Group drawings and images (Ctrl+G)', ungroup:'⛶ Ungroup', ungroupT:'Ungroup (Ctrl+Shift+G)', groupNeed:'Select at least two drawings or images', grouped:'{n} parts grouped', menuRemoveCheck:'☐ Remove checkbox',
     kCtrl:'Ctrl', kDel:'Del', dlgLink:'Where should the link go?',
     dlgLinkSub:'Web address, email address or file path – Enter confirms.', linkBad:'⚠ That is not a valid address', linkSet:'🔗 Link set', undoT:'Undo (Ctrl+Z)', redoT:'Redo (Ctrl+Y)', searchPh:'Search…',
     zoomOutT:'Zoom out', zoomT:'Reset to 100 %', zoomInT:'Zoom in', fit:'⤢ Fit', fitT:'Show everything (0)',
@@ -561,6 +572,8 @@ if (IS_TOUCH) document.body.classList.add('touch');
 // echtes Handy/Tablet (auch wenn es sich als "fine pointer" meldet) – für Speichern über das Teilen-Menü
 const IS_PHONE = IS_TOUCH || (navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
   || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+if (IS_PHONE) document.body.classList.add('touch');
+const BUILD = '2026-12-03e';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
 const MAC_HELP = {
   de: '<tr><td>Trackpad</td><td>Zwei Finger wischen = verschieben · auseinanderziehen = zoomen</td></tr><tr><td><kbd>Ctrl</kbd>+Klick</td><td>Wie Rechtsklick (Menü)</td></tr>',
   en: '<tr><td>Trackpad</td><td>Two-finger swipe = move · pinch = zoom</td></tr><tr><td><kbd>Ctrl</kbd>+click</td><td>Same as right-click (menu)</td></tr>' };
@@ -590,10 +603,11 @@ const DEF = {
   text:  { w:260, h:46,  color:'white',  fs:26, text:'' },
   frame: { w:660, h:440, color:'gray',   fs:16, text:'Neuer Bereich' },
 };
-const PEN = { ink:'var(--txt)', black:'#111216', red:'#e5484d', orange:'#f08c00', green:'#2f9e44', blue:'#3b6cff', purple:'#8e4ec6', dark:'#2b2d36' };
-const PEN_PICK = Object.entries(PEN).filter(([k]) => k !== 'dark'); // "dark" = Standardtinte auf Notizen
+// Feste Farben, unabhängig von Hell/Dunkel. "ink" (folgt dem Design) und "dark" nur noch für alte Striche.
+const PEN = { white:'#ffffff', black:'#111216', red:'#e5484d', orange:'#f08c00', green:'#2f9e44', blue:'#3b6cff', purple:'#8e4ec6', ink:'var(--txt)', dark:'#2b2d36' };
+const PEN_PICK = Object.entries(PEN).filter(([k]) => k !== 'dark' && k !== 'ink');
 const PENW = { S:2, M:4, L:9 };
-let penMode = false, penColor = 'ink', penWidth = 4, penTool = 'pen';   // penTool: pen | brush | quill
+let penMode = false, penColor = null, penWidth = 4, penTool = 'pen';   // penTool: pen | brush | quill
 let eraserOn = false, ctrlDown = false;   // Radierer: Knopf oder Strg gedrückt halten
 
 const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
@@ -1400,6 +1414,7 @@ function finishStroke(pts, onNote) {
 }
 function setPen(on) {
   penMode = on;
+  if (on && !penColor) penColor = document.body.classList.contains('dark') ? 'white' : 'black';   // Startfarbe passend zum Design, danach fest
   if (on) { if (editing) stopEdit(); sel.clear(); selLink = null; render(); }
   if (!on) eraserOn = false;
   document.body.classList.toggle('pen', on);
@@ -2176,7 +2191,8 @@ async function exportBoard() {
   a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
   a.download = base + '.json';
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  if (IS_PHONE) setStatus(t('shareFail', { why }), true); else setStatus(t('exported'));
+  if (IS_PHONE) ask(t('shareFail', { why }), { sub: t('shareFailSub') + ' · ' + navigator.userAgent.replace(/^Mozilla\/5\.0 /, '') + ' · v' + BUILD, noCancel: true });
+  else setStatus(t('exported'));
 }
 $('bExport').onclick = exportBoard;
 
@@ -2307,7 +2323,7 @@ function applyLang() {
   document.querySelectorAll('[data-t]').forEach(el => el.title = t(el.dataset.t));
   document.querySelectorAll('[data-p]').forEach(el => el.placeholder = t(el.dataset.p));
   $('hint').innerHTML = '<div>' + t(IS_TOUCH ? 'hintTouchHtml' : 'hintHtml') + '</div>';
-  $('help').innerHTML = t('helpHtml');
+  $('help').innerHTML = t('helpHtml') + '<div style="opacity:.5;font-size:11px;margin-top:10px;text-align:right">v' + BUILD + '</div>';
   $('bLang').textContent = lang === 'de' ? 'EN' : 'DE';
   $('bLang').title = t('langT');
   for (const [id, el] of els) { const it = byId(id); if (it && it.type !== 'draw') el.firstChild.dataset.ph = t('ph_' + it.type); }
@@ -2554,8 +2570,13 @@ async function liveStart(prefName) {
 $('bLive').onclick = async () => {
   if (!board.live) return liveStart();
   const link = liveLink();
+  const canShareLink = IS_PHONE && navigator.share;
   const r = await ask(t('liveInfo', { name: board.live.name, n: live && live.online ? live.users : 0 }),
-    { sub: link, ok: t('copyLink'), alt: t('liveLeave') });
+    { sub: link, ok: t(canShareLink ? 'shareLink' : 'copyLink'), alt: t('liveLeave') });
+  if (r === true && canShareLink) {   // Handy: Link über das Teilen-Menü schicken (WhatsApp, Mail, …)
+    try { await navigator.share({ title: "Oli's Pinboard – " + board.live.name, url: link }); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
   if (r === 'alt') {
     const yes = await ask(t('liveLeaveQ'), { sub: t('liveLeaveSub'), ok: t('liveLeave'), danger: true });
     if (!yes) return;
