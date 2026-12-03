@@ -602,7 +602,7 @@ if (IS_TOUCH) document.body.classList.add('touch');
 const IS_PHONE = IS_TOUCH || (navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
   || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 if (IS_PHONE) document.body.classList.add('touch');
-const BUILD = '2026-12-03n';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
+const BUILD = '2026-12-03o';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
 const MAC_HELP = {
   de: '<tr><td>Trackpad</td><td>Zwei Finger wischen = verschieben · auseinanderziehen = zoomen</td></tr><tr><td><kbd>Ctrl</kbd>+Klick</td><td>Wie Rechtsklick (Menü)</td></tr>',
   en: '<tr><td>Trackpad</td><td>Two-finger swipe = move · pinch = zoom</td></tr><tr><td><kbd>Ctrl</kbd>+click</td><td>Same as right-click (menu)</td></tr>' };
@@ -658,6 +658,20 @@ function loadStore() {
   return { boards: { [b.id]: b }, order: [b.id], current: b.id };
 }
 let store = loadStore();
+/* "Live beenden" gilt für alle Fenster/Tabs dieses Browsers: der Raum kommt auf eine Sperrliste.
+   Sonst schreibt ein anderes offenes Fenster beim Schließen sein altes Board (noch live) zurück. */
+const LIVE_OFF_KEY = 'brainstorm-board.liveOff';
+function liveOffList() { try { return JSON.parse((LS && LS.getItem(LIVE_OFF_KEY)) || '[]'); } catch (e) { return []; } }
+function liveOffSet(room, off) {
+  const l = liveOffList().filter(r => r !== room); if (off) l.push(room);
+  try { LS && LS.setItem(LIVE_OFF_KEY, JSON.stringify(l.slice(-100))); } catch (e) {}
+}
+function stripLiveOff() {                    // Boards, deren Live beendet wurde, wieder normal machen; true = etwas geändert
+  const off = liveOffList(); let changed = false;
+  if (off.length) for (const id of store.order) { const b = store.boards[id]; if (b.live && off.includes(b.live.room)) { delete b.live; changed = true; } }
+  return changed;
+}
+stripLiveOff();
 let board = store.boards[store.current];
 let sel = new Set();
 let selLink = null;
@@ -744,7 +758,7 @@ let saveTimer, statusTimer;
 function save() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
-    try { if (!LS) throw 0; LS.setItem(LS_KEY, JSON.stringify(store)); setStatus(t('saved')); }
+    try { if (!LS) throw 0; stripLiveOff(); LS.setItem(LS_KEY, JSON.stringify(store)); setStatus(t('saved')); }
     catch (e) { setStatus(t('saveFail'), true); }
   }, 250);
 }
@@ -2335,7 +2349,14 @@ $('fileIn').addEventListener('change', async e => {
 
 window.addEventListener('beforeunload', () => {
   if (editing) stopEdit();
-  try { LS && LS.setItem(LS_KEY, JSON.stringify(store)); } catch (e) {}
+  try { stripLiveOff(); LS && LS.setItem(LS_KEY, JSON.stringify(store)); } catch (e) {}
+});
+// anderes Fenster hat "Live beenden" gedrückt → hier auch trennen
+window.addEventListener('storage', e => {
+  if (e.key !== LIVE_OFF_KEY) return;
+  const wasLive = !!board.live;
+  if (stripLiveOff() && wasLive && !board.live) { liveClose(); setStatus(t('liveLeft')); }
+  liveBadge();
 });
 
 /* ================= Dialog (statt Browser-Popups) ================= */
@@ -2653,6 +2674,7 @@ async function liveStart(prefName) {
   setStatus(t('liveConnecting'), true);
   try {
     const k = await liveKeys(name, pw), F = await firebase();
+    liveOffSet(k.room, false);                 // bewusst wieder live → von der Sperrliste nehmen
     const exists = (await F.get(F.query(F.ref(F.db, 'rooms/' + k.room + '/items'), F.limitToFirst(1)))).exists();
     let b = store.order.map(id => store.boards[id]).find(x => x.live && x.live.room === k.room);
     if (!b) {
@@ -2689,7 +2711,8 @@ $('bLive').onclick = async () => {
   if (r === 'alt') {
     const yes = await ask(t('liveLeaveQ'), { sub: t('liveLeaveSub'), ok: t('liveLeave'), danger: true });
     if (!yes) return;
-    liveClose(); delete board.live; save(); liveBadge(); setStatus(t('liveLeft'));
+    const room = board.live.room;
+    liveClose(); delete board.live; liveOffSet(room, true); save(); liveBadge(); setStatus(t('liveLeft'));
   } else if (r) {
     try { await navigator.clipboard.writeText(link); setStatus(t('linkCopied')); } catch (e) { setStatus(link, true); }
   }
