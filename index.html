@@ -602,7 +602,7 @@ if (IS_TOUCH) document.body.classList.add('touch');
 const IS_PHONE = IS_TOUCH || (navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
   || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 if (IS_PHONE) document.body.classList.add('touch');
-const BUILD = '2026-12-03o';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
+const BUILD = '2026-12-03p';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
 const MAC_HELP = {
   de: '<tr><td>Trackpad</td><td>Zwei Finger wischen = verschieben · auseinanderziehen = zoomen</td></tr><tr><td><kbd>Ctrl</kbd>+Klick</td><td>Wie Rechtsklick (Menü)</td></tr>',
   en: '<tr><td>Trackpad</td><td>Two-finger swipe = move · pinch = zoom</td></tr><tr><td><kbd>Ctrl</kbd>+click</td><td>Same as right-click (menu)</td></tr>' };
@@ -710,7 +710,7 @@ function diffState(a, b) {
 }
 function takeDiff() {                  // Änderungen seit dem letzten Stand → senden
   const now = stateOf(), d = diffState(lastState, now);
-  if (d) { lastState = now; if (live) livePush(live, d); }
+  if (d) { lastState = now; board.mod = Date.now(); if (live) livePush(live, d); }   // mod = Zeit der letzten Inhaltsänderung (für mehrere Fenster)
   return d;
 }
 function commit() {
@@ -758,9 +758,56 @@ let saveTimer, statusTimer;
 function save() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
-    try { if (!LS) throw 0; stripLiveOff(); LS.setItem(LS_KEY, JSON.stringify(store)); setStatus(t('saved')); }
+    try { writeStore(); setStatus(t('saved')); }
     catch (e) { setStatus(t('saveFail'), true); }
   }, 250);
+}
+/* Mehrere Fenster/Tabs teilen sich denselben Speicher. Damit kein Fenster die Arbeit eines anderen überschreibt:
+   vor jedem Schreiben den gespeicherten Stand einlesen und je Board die NEUERE Fassung behalten (board.mod),
+   gelöschte Boards über store.deleted {id: Zeit} merken. Andere Fenster übernehmen Änderungen sofort ('storage'). */
+function mergeFrom(other) {               // Rückgabe: true, wenn das aktuelle Board ersetzt/entfernt wurde
+  if (!other || !other.boards || !Array.isArray(other.order)) return false;
+  const del = store.deleted = store.deleted || {};
+  for (const [id, tm] of Object.entries(other.deleted || {})) if (!(del[id] >= tm)) del[id] = tm;
+  const cutoff = Date.now() - 30 * 864e5;
+  for (const id of Object.keys(del)) if (del[id] < cutoff) delete del[id];
+  let curChanged = false;
+  const keepMine = id => id === store.current && (editing || (board.live && live) || drag);   // gerade in Benutzung
+  for (const id of other.order) {
+    const ob = other.boards[id], mb = store.boards[id];
+    if (!ob || del[id] >= (ob.mod || 0)) continue;
+    if (!mb) { store.boards[id] = ob; if (!store.order.includes(id)) store.order.push(id); continue; }
+    if ((ob.mod || 0) > (mb.mod || 0) && !keepMine(id)) {
+      if (mb.live && !ob.live && !liveOffList().includes(mb.live.room)) ob.live = mb.live;   // Live-Schlüssel nicht verlieren
+      store.boards[id] = ob; if (id === store.current) curChanged = true;
+    }
+  }
+  for (const id of [...store.order]) {    // in einem anderen Fenster gelöscht
+    const b = store.boards[id];
+    if (del[id] >= (b.mod || 0) && !keepMine(id)) {
+      delete store.boards[id]; store.order = store.order.filter(x => x !== id); if (id === store.current) curChanged = true;
+    }
+  }
+  if (!store.order.length) { const b = newBoard(t('fallbackBoard')); store.boards[b.id] = b; store.order.push(b.id); }
+  if (!store.boards[store.current]) store.current = store.order[0];
+  return curChanged;
+}
+function writeStore() {
+  if (!LS) throw 0;
+  let other = null;
+  try { other = JSON.parse(LS.getItem(LS_KEY)); } catch (e) {}
+  if (mergeFrom(other)) reloadCurrent();
+  stripLiveOff();
+  LS.setItem(LS_KEY, JSON.stringify(store));
+}
+function reloadCurrent() {                // aktuelles Board kam aus einem anderen Fenster → neu anzeigen
+  liveClose();
+  board = store.boards[store.current];
+  sel.clear(); selLink = null; undoStack = []; redoStack = []; lastState = stateOf();
+  for (const el of els.values()) el.remove(); els.clear(); ctxSig = '';
+  refreshBoardSel(); render(); updateUndo();
+  if (board.live) liveConnect(board).catch(liveError);
+  liveBadge();
 }
 function setStatus(t, sticky) {
   const s = $('status'); s.textContent = t;
@@ -2182,11 +2229,12 @@ $('bNew').onclick = async () => {
 };
 $('bRename').onclick = async () => {
   const name = await ask(t('dlgRename'), { value: board.name, ok: t('save') }); if (!name) return;
-  board.name = name; refreshBoardSel(); save(); setStatus(t('renamed'));
+  board.name = name; board.mod = Date.now(); refreshBoardSel(); save(); setStatus(t('renamed'));
 };
 $('bDel').onclick = async () => {
   const yes = await ask(t('dlgDel', { name: board.name }), { sub: t('dlgDelSub'), ok: t('delete'), danger: true });
   if (!yes) return;
+  (store.deleted = store.deleted || {})[board.id] = Date.now();   // merken, damit andere Fenster es nicht zurückbringen
   delete store.boards[board.id]; store.order = store.order.filter(id => id !== board.id);
   if (!store.order.length) { const b = newBoard(t('fallbackBoard')); store.boards[b.id] = b; store.order.push(b.id); }
   switchBoard(store.order[0]);
@@ -2349,10 +2397,15 @@ $('fileIn').addEventListener('change', async e => {
 
 window.addEventListener('beforeunload', () => {
   if (editing) stopEdit();
-  try { stripLiveOff(); LS && LS.setItem(LS_KEY, JSON.stringify(store)); } catch (e) {}
+  try { writeStore(); } catch (e) {}
 });
 // anderes Fenster hat "Live beenden" gedrückt → hier auch trennen
 window.addEventListener('storage', e => {
+  if (e.key === LS_KEY && e.newValue) {   // anderes Fenster hat gespeichert → neuere Boards sofort übernehmen
+    let other = null; try { other = JSON.parse(e.newValue); } catch (err) {}
+    if (mergeFrom(other)) reloadCurrent(); else refreshBoardSel();
+    return;
+  }
   if (e.key !== LIVE_OFF_KEY) return;
   const wasLive = !!board.live;
   if (stripLiveOff() && wasLive && !board.live) { liveClose(); setStatus(t('liveLeft')); }
