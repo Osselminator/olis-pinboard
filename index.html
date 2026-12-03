@@ -221,6 +221,14 @@
 
   /* Handy & Tablet: kein Browser-Zoom, größere Griffe, schmale Leisten */
   body { touch-action:manipulation; -webkit-touch-callout:none; }
+  /* Finger: großes Menü links, große Knöpfe */
+  body.touch #menu { width:min(340px, calc(100vw - 16px)); max-height:calc(100vh - 16px); overflow-y:auto; padding:8px; border-radius:16px; }
+  body.touch #menu button { font-size:18px; padding:13px 14px; justify-content:flex-start; }
+  body.touch #menu kbd { display:none; }
+  body.touch #menu .sep { margin:6px 8px; }
+  body.touch #toolbar button, body.touch #toolbar select { font-size:19px; min-height:42px; min-width:42px; }
+  body.touch #ctx button, body.touch #penbar button { font-size:18px; min-height:42px; min-width:42px; }
+  body.touch .sw { width:30px; height:30px; }
   @media (pointer:coarse) {
     .rz { width:22px; height:22px; right:-12px; bottom:-12px; }
     .rot { width:24px; height:24px; margin-left:-12px; top:-46px; }
@@ -230,6 +238,7 @@
     #toolbar { left:6px; right:6px; top:6px; gap:5px; }
     #toolbar .spacer { display:none; }
     #search { width:96px; }
+    #toolbar .group:has(#bZoom) { display:none; }   /* Zoomen per Pinch, "Alles zeigen" im Menü */
     .appname { font-size:0; }
     .lbl { display:none; }
     #ctx, #penbar { max-width:calc(100vw - 12px); overflow-x:auto; bottom:10px; scrollbar-width:none; }
@@ -337,7 +346,7 @@ const I18N = {
     image:'🖼 Bild', imageT:'Bild einfügen – oder aufs Board ziehen / mit Strg+V einfügen', imageAdded:'{n} Bild(er) eingefügt',
     imageFail:'Bild konnte nicht gelesen werden',
     linkBtnT:'Link setzen (Strg+K)', menuAddLink:'🔗 Link hinzufügen…', menuEditLink:'🔗 Link ändern…',
-    menuOpenLink:'↗ Link öffnen', menuRemoveLink:'✕ Link entfernen', menuDup:'⧉ Duplizieren', menuNewNote:'🟨 Neue Notiz hier', menuAddCheck:'☑ Checkbox hinzufügen', menuGroup:'⛶ Gruppieren', menuUngroup:'⛶ Gruppe auflösen', menuUnrot:'⟲ Drehung zurücksetzen', group:'⛶ Gruppieren', groupT:'Skizzen und Bilder gruppieren (Strg+G)', ungroup:'⛶ Auflösen', ungroupT:'Gruppe auflösen (Strg+Shift+G)', groupNeed:'Mindestens zwei Skizzen oder Bilder auswählen', grouped:'{n} Teile gruppiert', menuRemoveCheck:'☐ Checkbox entfernen',
+    menuOpenLink:'↗ Link öffnen', menuRemoveLink:'✕ Link entfernen', menuDup:'⧉ Duplizieren', menuNewNote:'🟨 Neue Notiz hier', menuEdit:'✎ Text bearbeiten', menuText:'𝐓 Text hier', menuFrame:'▭ Rahmen hier', menuPen:'✏️ Zeichnen', menuImage:'🖼 Bild einfügen', menuUndo:'↶ Rückgängig', menuRedo:'↷ Wiederholen', menuPdf:'📄 Als PDF speichern', menuLive:'📡 Live / Teilen', menuHelp:'❔ Hilfe', menuAddCheck:'☑ Checkbox hinzufügen', menuGroup:'⛶ Gruppieren', menuUngroup:'⛶ Gruppe auflösen', menuUnrot:'⟲ Drehung zurücksetzen', group:'⛶ Gruppieren', groupT:'Skizzen und Bilder gruppieren (Strg+G)', ungroup:'⛶ Auflösen', ungroupT:'Gruppe auflösen (Strg+Shift+G)', groupNeed:'Mindestens zwei Skizzen oder Bilder auswählen', grouped:'{n} Teile gruppiert', menuRemoveCheck:'☐ Checkbox entfernen',
     kCtrl:'Strg', kDel:'Entf', dlgLink:'Wohin soll der Link führen?',
     dlgLinkSub:'Webadresse, Mail-Adresse oder Datei-Pfad – Enter bestätigt.', linkBad:'⚠ Das ist keine gültige Adresse', linkSet:'🔗 Link gesetzt', undoT:'Rückgängig (Strg+Z)', redoT:'Wiederholen (Strg+Y)', searchPh:'Suchen…',
     zoomOutT:'Herauszoomen', zoomT:'Auf 100 % setzen', zoomInT:'Hineinzoomen', fit:'⤢ Alles', fitT:'Alles zeigen (0)',
@@ -365,7 +374,7 @@ const I18N = {
     dlgNew:'Name des neuen Boards', dlgRename:'Board umbenennen', dlgDel:'Board „{name}“ wirklich löschen?',
     dlgDelSub:'Das kann nicht rückgängig gemacht werden. Tipp: vorher exportieren.',
     ok:'OK', cancel:'Abbrechen', create:'Anlegen', save:'Speichern', delete:'Löschen',
-    hintTouchHtml:'<b>Lange drücken</b> für eine neue Notiz<br><small>Ein Finger verschiebt · zwei Finger zoomen · ✏️ zum Zeichnen</small>',
+    hintTouchHtml:'<b>Doppelt tippen</b> für eine neue Notiz · <b>lange drücken</b> für das Menü<br><small>Ein Finger verschiebt · zwei Finger zoomen · ✏️ zum Zeichnen</small>',
     hintHtml:'Doppelklick irgendwo, um eine Notiz anzulegen<br><small>oder <kbd>N</kbd> Notiz · <kbd>T</kbd> Text · <kbd>R</kbd> Rahmen · <kbd>P</kbd> Stift<br>Bilder hineinziehen oder Screenshot mit <kbd>Strg</kbd>+<kbd>V</kbd> einfügen</small>',
     helpHtml:`<h3>Bedienung</h3><div class="hcols">
     <section><h4>Anlegen &amp; Bearbeiten</h4><table>
@@ -412,8 +421,8 @@ const I18N = {
       <tr><td><kbd>Strg</kbd>+<kbd>F</kbd></td><td>Suchen</td></tr>
     </table></section>
     <section><h4>Handy &amp; Tablet</h4><table>
-      <tr><td>Lange drücken</td><td>Auf leerer Fläche: neue Notiz · auf einem Element: Menü (wie Rechtsklick)</td></tr>
-      <tr><td>Doppelt tippen</td><td>Text bearbeiten (leere Fläche: neue Notiz)</td></tr>
+      <tr><td>Lange drücken</td><td>Menü mit allen Funktionen (auf einem Element: dessen Menü, wie Rechtsklick)</td></tr>
+      <tr><td>Doppelt tippen</td><td>Leere Fläche: neue Notiz · Element: Text bearbeiten</td></tr>
       <tr><td>Ein Finger</td><td>Board verschieben oder Element ziehen</td></tr>
       <tr><td>Zwei Finger</td><td>Zoomen und verschieben, auch beim Zeichnen</td></tr>
       <tr><td>✏️ + Finger</td><td>Zeichnen; ein Eingabestift zeichnet mit Druckstärke</td></tr>
@@ -435,7 +444,7 @@ const I18N = {
     image:'🖼 Image', imageT:'Add an image – or drag it onto the board / paste with Ctrl+V', imageAdded:'{n} image(s) added',
     imageFail:'Could not read the image',
     linkBtnT:'Set link (Ctrl+K)', menuAddLink:'🔗 Add link…', menuEditLink:'🔗 Edit link…',
-    menuOpenLink:'↗ Open link', menuRemoveLink:'✕ Remove link', menuDup:'⧉ Duplicate', menuNewNote:'🟨 New note here', menuAddCheck:'☑ Add checkbox', menuGroup:'⛶ Group', menuUngroup:'⛶ Ungroup', menuUnrot:'⟲ Reset rotation', group:'⛶ Group', groupT:'Group drawings and images (Ctrl+G)', ungroup:'⛶ Ungroup', ungroupT:'Ungroup (Ctrl+Shift+G)', groupNeed:'Select at least two drawings or images', grouped:'{n} parts grouped', menuRemoveCheck:'☐ Remove checkbox',
+    menuOpenLink:'↗ Open link', menuRemoveLink:'✕ Remove link', menuDup:'⧉ Duplicate', menuNewNote:'🟨 New note here', menuEdit:'✎ Edit text', menuText:'𝐓 Text here', menuFrame:'▭ Frame here', menuPen:'✏️ Draw', menuImage:'🖼 Insert image', menuUndo:'↶ Undo', menuRedo:'↷ Redo', menuPdf:'📄 Save as PDF', menuLive:'📡 Live / share', menuHelp:'❔ Help', menuAddCheck:'☑ Add checkbox', menuGroup:'⛶ Group', menuUngroup:'⛶ Ungroup', menuUnrot:'⟲ Reset rotation', group:'⛶ Group', groupT:'Group drawings and images (Ctrl+G)', ungroup:'⛶ Ungroup', ungroupT:'Ungroup (Ctrl+Shift+G)', groupNeed:'Select at least two drawings or images', grouped:'{n} parts grouped', menuRemoveCheck:'☐ Remove checkbox',
     kCtrl:'Ctrl', kDel:'Del', dlgLink:'Where should the link go?',
     dlgLinkSub:'Web address, email address or file path – Enter confirms.', linkBad:'⚠ That is not a valid address', linkSet:'🔗 Link set', undoT:'Undo (Ctrl+Z)', redoT:'Redo (Ctrl+Y)', searchPh:'Search…',
     zoomOutT:'Zoom out', zoomT:'Reset to 100 %', zoomInT:'Zoom in', fit:'⤢ Fit', fitT:'Show everything (0)',
@@ -463,7 +472,7 @@ const I18N = {
     dlgNew:'Name of the new board', dlgRename:'Rename board', dlgDel:'Really delete board “{name}”?',
     dlgDelSub:'This cannot be undone. Tip: export it first.',
     ok:'OK', cancel:'Cancel', create:'Create', save:'Save', delete:'Delete',
-    hintTouchHtml:'<b>Long-press</b> to add a note<br><small>One finger moves · two fingers zoom · ✏️ to draw</small>',
+    hintTouchHtml:'<b>Double-tap</b> to add a note · <b>long-press</b> for the menu<br><small>One finger moves · two fingers zoom · ✏️ to draw</small>',
     hintHtml:'Double-click anywhere to add a note<br><small>or <kbd>N</kbd> note · <kbd>T</kbd> text · <kbd>R</kbd> frame · <kbd>P</kbd> pen<br>Drag in images or paste a screenshot with <kbd>Ctrl</kbd>+<kbd>V</kbd></small>',
     helpHtml:`<h3>How to use</h3><div class="hcols">
     <section><h4>Create &amp; edit</h4><table>
@@ -510,8 +519,8 @@ const I18N = {
       <tr><td><kbd>Ctrl</kbd>+<kbd>F</kbd></td><td>Search</td></tr>
     </table></section>
     <section><h4>Phone &amp; tablet</h4><table>
-      <tr><td>Long-press</td><td>On empty space: new note · on an item: menu (like right-click)</td></tr>
-      <tr><td>Double-tap</td><td>Edit text (empty space: new note)</td></tr>
+      <tr><td>Long-press</td><td>Menu with all functions (on an item: its menu, like right-click)</td></tr>
+      <tr><td>Double-tap</td><td>Empty space: new note · item: edit text</td></tr>
       <tr><td>One finger</td><td>Move the board or drag an item</td></tr>
       <tr><td>Two fingers</td><td>Zoom and move, also while drawing</td></tr>
       <tr><td>✏️ + finger</td><td>Draw; a stylus draws with pressure</td></tr>
@@ -532,6 +541,7 @@ if (!I18N[lang]) lang = 'en';
 /* Mac: Tasten heißen dort ⌘ / ⌥ / ⌫, das Trackpad verschiebt mit zwei Fingern */
 const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 const IS_TOUCH = matchMedia('(pointer: coarse)').matches;   // Handy/Tablet: Hinweis für Finger
+if (IS_TOUCH) document.body.classList.add('touch');
 const MAC_HELP = {
   de: '<tr><td>Trackpad</td><td>Zwei Finger wischen = verschieben · auseinanderziehen = zoomen</td></tr><tr><td><kbd>Ctrl</kbd>+Klick</td><td>Wie Rechtsklick (Menü)</td></tr>',
   en: '<tr><td>Trackpad</td><td>Two-finger swipe = move · pinch = zoom</td></tr><tr><td><kbd>Ctrl</kbd>+click</td><td>Same as right-click (menu)</td></tr>' };
@@ -1595,6 +1605,7 @@ function openMenu(id, cx, cy) {
   const b = (act, label, key) => `<button data-m="${act}"><span>${label}</span>${key ? `<kbd>${key}</kbd>` : ''}</button>`;
   const sep = '<span class="sep"></span>';
   let h = '';
+  if (IS_TOUCH && it && DEF[it.type]) h += b('edit', t('menuEdit')) + sep;   // Handy: Text bearbeiten
   if (it && it.type !== 'draw') {
     h += b('link', it.url ? t('menuEditLink') : t('menuAddLink'), t('kCtrl') + '+K');
     if (it.url) h += b('open', t('menuOpenLink')) + b('unlink', t('menuRemoveLink'));
@@ -1607,18 +1618,29 @@ function openMenu(id, cx, cy) {
   }
   if (it && it.rot) h += b('unrot', t('menuUnrot'));
   if (it && (it.type === 'draw' || it.rot)) h += sep;
-  if (it) h += b('dup', t('menuDup'), t('kCtrl') + '+D') + b('front', t('frontT')) + sep + b('del', t('delete'), t('kDel'));
+  if (it) h += b('dup', t('menuDup'), t('kCtrl') + '+D') + b('front', '⬆ ' + t('frontT')) + sep + b('del', '🗑 ' + t('delete'), t('kDel'));
+  else if (IS_TOUCH)                               // Handy: alles Wichtige an einer Stelle
+    h += b('note', t('menuNewNote')) + b('text', t('menuText')) + b('frame', t('menuFrame')) + sep +
+         b('pen', t('menuPen')) + b('image', t('menuImage')) + sep +
+         b('undo', t('menuUndo')) + b('redo', t('menuRedo')) + b('fit', '⤢ ' + t('fitT').replace(/\s*\(0\)/, '')) + sep +
+         b('pdf', t('menuPdf')) + b('live', t('menuLive')) + b('help', t('menuHelp'));
   else h += b('note', t('menuNewNote')) + b('fit', t('fitT').replace(/\s*\(0\)/, ''), '0');
   menu.innerHTML = h;
-  menuCtx = { id, at: toWorld(cx, cy) };
+  menuCtx = { id, at: toWorld(cx, cy), t0: Date.now() };
   menu.classList.add('show');
   const r = menu.getBoundingClientRect();
-  menu.style.left = Math.min(cx, innerWidth - r.width - 8) + 'px';
-  menu.style.top = Math.min(cy, innerHeight - r.height - 8) + 'px';
+  if (IS_TOUCH) {                                  // linksbündig, in Fingerhöhe
+    menu.style.left = '8px';
+    menu.style.top = clamp(cy - 24, 8, Math.max(8, innerHeight - r.height - 8)) + 'px';
+  } else {
+    menu.style.left = Math.min(cx, innerWidth - r.width - 8) + 'px';
+    menu.style.top = Math.min(cy, innerHeight - r.height - 8) + 'px';
+  }
 }
 menu.addEventListener('pointerdown', e => e.stopPropagation());
 menu.addEventListener('click', e => {
   const btn = e.target.closest('button'); if (!btn || !menuCtx) return;
+  if (Date.now() - menuCtx.t0 < 300) return;      // Loslassen nach langem Drücken ist kein Klick
   const { id, at } = menuCtx, it = id && byId(id), a = btn.dataset.m;
   closeMenu();
   if (a === 'link') editLink(id);
@@ -1637,6 +1659,16 @@ menu.addEventListener('click', e => {
   else if (a === 'del') deleteSelection();
   else if (a === 'note') { const n = addItem('note', at); startEdit(n.id); }
   else if (a === 'fit') fitAll();
+  else if (a === 'edit') startEdit(id);
+  else if (a === 'text') { const n = addItem('text', at); startEdit(n.id); }
+  else if (a === 'frame') addItem('frame', at);
+  else if (a === 'pen') setPen(true);
+  else if (a === 'image') $('imgIn').click();
+  else if (a === 'undo') undo();
+  else if (a === 'redo') redo();
+  else if (a === 'pdf') printBoard();
+  else if (a === 'live') $('bLive').click();
+  else if (a === 'help') $('help').classList.add('show');
 });
 window.addEventListener('pointerdown', e => { if (!menu.contains(e.target)) closeMenu(); }, true);
 window.addEventListener('blur', closeMenu);
@@ -1859,9 +1891,9 @@ function longPress() {
   if (drag.mode === 'move' && !drag.moved) {          // auf Element → Menü wie Rechtsklick
     const id = drag.id; drag = null; sel = new Set([id]); render();
     openMenu(id, l.x, l.y);
-  } else if (drag.mode === 'pan' && Math.hypot(l.x - drag.sx, l.y - drag.sy) < TAP_MOVE) {   // leer → neue Notiz
+  } else if (drag.mode === 'pan' && Math.hypot(l.x - drag.sx, l.y - drag.sy) < TAP_MOVE) {   // leer → Menü (neue Notiz = doppelt tippen)
     drag = null; viewport.classList.remove('panning');
-    lpNote = addItem('note', toWorld(l.x, l.y)).id;  // Bearbeiten erst beim Loslassen (sonst keine Tastatur auf dem iPhone)
+    openMenu(null, l.x, l.y);
   } else return;
   touchIgnore = true; tap = null;
   navigator.vibrate?.(15);
