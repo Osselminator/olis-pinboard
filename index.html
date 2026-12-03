@@ -602,7 +602,7 @@ if (IS_TOUCH) document.body.classList.add('touch');
 const IS_PHONE = IS_TOUCH || (navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
   || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 if (IS_PHONE) document.body.classList.add('touch');
-const BUILD = '2026-12-03m';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
+const BUILD = '2026-12-03n';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
 const MAC_HELP = {
   de: '<tr><td>Trackpad</td><td>Zwei Finger wischen = verschieben · auseinanderziehen = zoomen</td></tr><tr><td><kbd>Ctrl</kbd>+Klick</td><td>Wie Rechtsklick (Menü)</td></tr>',
   en: '<tr><td>Trackpad</td><td>Two-finger swipe = move · pinch = zoom</td></tr><tr><td><kbd>Ctrl</kbd>+click</td><td>Same as right-click (menu)</td></tr>' };
@@ -2215,7 +2215,7 @@ $('search').addEventListener('input', e => {
 });
 
 /* Export: am Handy über das Teilen-Menü (z.B. direkt nach OneDrive), sonst normaler Download.
-   Android-Chrome teilt keine .json-Dateien, darum dort als .pinboard.txt (Inhalt bleibt JSON, Import nimmt beides). */
+   Überall als .pinboard.txt (Android-Chrome teilt kein .json; gleiche Endung auf allen Geräten). Inhalt bleibt JSON, Import nimmt .txt und alte .json. */
 async function exportBoard() {
   // ohne Live-Schlüssel exportieren
   const data = JSON.stringify({ app: 'brainstorm-board', version: 1, exported: new Date().toISOString(), board: { ...board, live: undefined } }, null, 1);
@@ -2225,8 +2225,8 @@ async function exportBoard() {
   const viaPicker = async () => {   // Chrome/Edge am PC: echter "Speichern unter"-Dialog, merkt sich den Ordner
     if (!window.showSaveFilePicker) return 'fail';
     try {
-      const h = await showSaveFilePicker({ id: 'pinboard', startIn: 'documents', suggestedName: base + '.json',
-        types: [{ description: 'Pinboard', accept: { 'application/json': ['.json'] } }] });
+      const h = await showSaveFilePicker({ id: 'pinboard', startIn: 'documents', suggestedName: base + '.txt',
+        types: [{ description: 'Pinboard', accept: { 'text/plain': ['.txt'] } }] });
       const w = await h.createWritable(); await w.write(data); await w.close();
       setStatus(t('savedAs', { name: h.name })); return 'ok';
     } catch (e) { if (e.name === 'AbortError') return 'abort'; why = e.name; return 'fail'; }
@@ -2246,8 +2246,8 @@ async function exportBoard() {
   if (!IS_PHONE && (await viaShare()) !== 'fail') return;
   // normaler Download, mit Grund, warum Teilen/Dialog nicht ging
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
-  a.download = base + '.json';
+  a.href = URL.createObjectURL(new Blob([data], { type: 'text/plain' }));
+  a.download = base + '.txt';
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   if (IS_PHONE) ask(t('shareFail', { why }), { sub: t('shareFailSub') + ' · ' + navigator.userAgent.replace(/^Mozilla\/5\.0 /, '') + ' · v' + BUILD, noCancel: true });
   else setStatus(t('exported'));
