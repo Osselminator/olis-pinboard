@@ -600,7 +600,7 @@ if (IS_TOUCH) document.body.classList.add('touch');
 const IS_PHONE = IS_TOUCH || (navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
   || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 if (IS_PHONE) document.body.classList.add('touch');
-const BUILD = '2026-12-03j';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
+const BUILD = '2026-12-03k';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
 const MAC_HELP = {
   de: '<tr><td>Trackpad</td><td>Zwei Finger wischen = verschieben · auseinanderziehen = zoomen</td></tr><tr><td><kbd>Ctrl</kbd>+Klick</td><td>Wie Rechtsklick (Menü)</td></tr>',
   en: '<tr><td>Trackpad</td><td>Two-finger swipe = move · pinch = zoom</td></tr><tr><td><kbd>Ctrl</kbd>+click</td><td>Same as right-click (menu)</td></tr>' };
@@ -2338,8 +2338,19 @@ window.addEventListener('beforeunload', () => {
 
 /* ================= Dialog (statt Browser-Popups) ================= */
 let dlgOpen = false;
+/* iPhone/iPad: nach Tastatur oder Teilen-Fenster bleibt die Seite manchmal verschoben, dann sind Board und Knöpfe "weg".
+   Die Seite scrollt nie absichtlich (alles ist fixiert) → zurück an den Anfang, sobald nichts mehr getippt wird. */
+function fixScroll() {
+  const a = document.activeElement;
+  if (a && a !== document.body && (a.isContentEditable || a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) return;
+  if (scrollX || scrollY) scrollTo(0, 0);
+  document.documentElement.scrollTop = document.body.scrollTop = 0;
+}
+window.addEventListener('focusout', () => setTimeout(fixScroll, 120));
+window.addEventListener('focus', () => setTimeout(fixScroll, 120));
+if (window.visualViewport) visualViewport.addEventListener('resize', () => setTimeout(fixScroll, 120));
 let askLast = null;   // welcher Knopf zuletzt: 'ok' | 'cancel' | 'alt'
-function ask(msg, { value = null, sub = '', ok = t('ok'), danger = false, noCancel = false, password = false, alt = null, placeholder = '' } = {}) {
+function ask(msg, { value = null, sub = '', ok = t('ok'), danger = false, noCancel = false, password = false, alt = null, placeholder = '', focus = true } = {}) {
   return new Promise(resolve => {
     const back = $('dlgBack'), inp = $('dlgIn'), okB = $('dlgOk'), cancelB = $('dlgCancel'), altB = $('dlgAlt');
     inp.type = password ? 'password' : 'text'; inp.placeholder = placeholder; askLast = 'cancel';
@@ -2353,10 +2364,13 @@ function ask(msg, { value = null, sub = '', ok = t('ok'), danger = false, noCanc
     okB.textContent = ok; okB.classList.toggle('danger', danger);
     cancelB.textContent = t('cancel'); cancelB.style.display = noCancel ? 'none' : '';
     back.classList.add('show');
-    setTimeout(() => { if (value !== null) { inp.focus(); inp.select(); } else okB.focus(); }, 0);
+    // Handy/iPad: Feld nur fokussieren, wenn Tippen der Hauptzweck ist (sonst schiebt die Tastatur die Seite weg)
+    setTimeout(() => { if (value !== null && (focus || !IS_PHONE)) { inp.focus(); inp.select(); } else if (!IS_PHONE) okB.focus(); }, 0);
     const close = v => {
       back.classList.remove('show'); dlgOpen = false;
       okB.onclick = cancelB.onclick = altB.onclick = back.onkeydown = back.onpointerdown = null;
+      if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();   // Tastatur zu
+      fixScroll(); setTimeout(fixScroll, 350);
       resolve(v);
     };
     okB.onclick = () => { askLast = 'ok'; close(value === null ? true : (inp.value.trim() || null)); };
@@ -2650,15 +2664,15 @@ $('bLive').onclick = async () => {
   const list = people.map(p => '🟢 ' + (p.dev ? p.dev + ' ' : '') + (p.me ? (userName || t('guest')) + ' (' + t('youTag') + ')' : (p.name || t('guest')))).join('\n');
   let r = await ask(t('liveInfo', { name: board.live.name, n: live && live.online ? live.users : 0 }),
     { sub: list + '\n\n' + link + '\n\n' + t('yourName'), value: userName, placeholder: t('guest'),
-      ok: t(canShareLink ? 'shareLink' : 'copyLink'), alt: t('liveLeave') });
+      ok: t(canShareLink ? 'shareLink' : 'copyLink'), alt: t('liveLeave'), focus: false });
   if (r !== 'alt') {                  // Name übernehmen, egal welcher Knopf (außer "Live beenden")
     const nn = $('dlgIn').value.trim().slice(0, 30);
     if (nn !== userName) { userName = nn; try { LS && LS.setItem(USER_KEY, nn); } catch (e) {} if (live) livePresence(live); }
     r = askLast === 'ok';             // OK auch mit leerem Namen = Link teilen/kopieren
   }
   if (r === true && canShareLink) {   // Handy: Link über das Teilen-Menü schicken (WhatsApp, Mail, …)
-    try { await navigator.share({ title: "Oli's Pinboard – " + board.live.name, url: link }); return; }
-    catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.share({ title: "Oli's Pinboard – " + board.live.name, url: link }); setTimeout(fixScroll, 300); return; }
+    catch (e) { setTimeout(fixScroll, 300); if (e.name === 'AbortError') return; }
   }
   if (r === 'alt') {
     const yes = await ask(t('liveLeaveQ'), { sub: t('liveLeaveSub'), ok: t('liveLeave'), danger: true });
