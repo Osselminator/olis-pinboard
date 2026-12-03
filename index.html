@@ -180,7 +180,7 @@
   #dlg { background:var(--ui); color:var(--txt); border-radius:14px; padding:20px 22px 16px; width:360px;
     box-shadow:0 12px 40px rgba(0,0,0,.3); font-size:14px; user-select:text; }
   #dlgMsg { font-weight:600; font-size:15px; margin-bottom:6px; }
-  #dlgSub { color:#7a7c86; margin-bottom:6px; }
+  #dlgSub { color:#7a7c86; margin-bottom:6px; white-space:pre-line; overflow-wrap:anywhere; }
   #dlgIn { width:100%; font:inherit; font-size:14px; padding:8px 10px; margin:8px 0 4px; border-radius:8px;
     border:1px solid #cfd1d8; background:var(--bg); color:var(--txt); outline:none; }
   #dlgIn:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(59,108,255,.18); }
@@ -244,17 +244,17 @@
   /* Finger: Menü bildschirmfüllend, alle Größen nach Bildschirm (vmin = kürzere Seite) */
   #menu.big { left:0 !important; top:0 !important; right:0; bottom:0; width:auto; min-width:0; border-radius:0;
     padding:max(12px, 3vmin); font-size:max(16px, 4.6vmin); overflow-y:auto; }
-  /* Kacheln teilen sich die Bildschirmhöhe; großes Symbol, kleine Beschriftung darunter */
-  #menu.big.show { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); grid-template-rows:auto;
-    grid-auto-rows:minmax(min(22vmin, 11vh), 30vmin); gap:max(8px, 2vmin); align-content:stretch; }
+  /* Kacheln teilen sich die Bildschirmhöhe exakt (kein Scrollen); Symbol und Schrift richten sich nach der Kachelgröße (cqh/cqw) */
+  #menu.big.show { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); grid-template-rows:auto;
+    grid-auto-rows:minmax(0, 1fr); gap:max(6px, 1.6vmin); align-content:stretch; }
   @media (orientation:landscape) { #menu.big.show { grid-template-columns:repeat(5, minmax(0, 1fr)); } }
   #menu.big button, #menu.big button span { white-space:normal; }
-  #menu.big button { flex-direction:column; justify-content:center; align-items:center; gap:1.2vmin; font-size:inherit;
-    padding:2vmin; border-radius:max(10px, 2.4vmin); background:rgba(127,127,127,.13); text-align:center; line-height:1.2; min-width:0; overflow-wrap:anywhere; hyphens:auto; }
+  #menu.big button { flex-direction:column; justify-content:center; align-items:center; font-size:inherit;
+    border-radius:max(10px, 2.4vmin); background:rgba(127,127,127,.13); text-align:center; line-height:1.2; min-width:0; overflow-wrap:anywhere; hyphens:auto; }
+  #menu.big > button { container-type:size; min-height:0; padding:0 4px; gap:min(1.2vmin, 8px); overflow:hidden; }
   #menu.big button:active { background:rgba(127,127,127,.3); }
-  #menu.big .mi { font-size:min(11vmin, 13vh); line-height:1; }
-  #menu.big button > span:not(.mi) { font-size:max(11px, 3.4vmin); line-height:1.15; opacity:.75; overflow-wrap:normal; }
-  #menu.big button { gap:1.4vmin; padding:1.5vmin; overflow:hidden; }
+  #menu.big .mi { font-size:min(44cqh, 38cqw); line-height:1; }
+  #menu.big > button > span:not(.mi) { font-size:max(11px, min(13cqh, 10cqw, 4.2vmin)); line-height:1.15; opacity:.75; overflow-wrap:normal; }
   #menu.big .sep, #menu.big kbd { display:none; }
   #menu.big .mhead { grid-column:1 / -1; display:flex; align-items:center; justify-content:space-between;
     font-weight:700; padding:0 1vmin; min-height:12vmin; }
@@ -280,6 +280,20 @@
     #help { right:6px; top:56px; width:calc(100vw - 12px); max-height:calc(100vh - 70px); }
     #hint { font-size:16px; padding:0 24px; }
   }
+
+  /* Handy/Tablet: statt der Leiste nur ein Menü-Knopf (+ Live-Anzeige) oben links; alles andere im großen Menü */
+  #fab { display:none; }
+  body.touch #toolbar { display:none; }
+  body.touch #fab { display:flex; position:fixed; z-index:30; gap:max(8px, 1.6vmin);
+    top:max(10px, env(safe-area-inset-top)); left:max(10px, env(safe-area-inset-left)); }
+  body.touch #fab button { min-width:clamp(48px, 11vmin, 72px); height:clamp(48px, 11vmin, 72px); padding:0 .5em;
+    font-size:clamp(22px, 5.5vmin, 34px); border-radius:max(12px, 2.6vmin); background:var(--ui); color:var(--txt);
+    box-shadow:0 4px 16px rgba(0,0,0,.16); display:flex; align-items:center; justify-content:center; gap:.25em; }
+  body.touch #fab #bLiveMini:empty { display:none; }
+  body.touch #viewport { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  body.touch #viewport [contenteditable="true"], body.touch #viewport [contenteditable="plaintext-only"] { -webkit-user-select:text; user-select:text; }
+  #menu.big .mhead select { font:inherit; font-weight:700; max-width:70%; padding:.25em .4em; border-radius:max(8px, 1.6vmin);
+    background:rgba(127,127,127,.13); color:inherit; border:none; }
 
   /* PDF-Export: nur das Board, weißes Papier, Farben mitdrucken */
   @media print {
@@ -356,6 +370,7 @@
 <div id="ctx" class="group"></div>
 <div id="penbar" class="group"></div>
 <div id="menu" class="group"></div>
+<div id="fab"><button id="bMenu" data-t="menuTitle">☰</button><button id="bLiveMini"></button></div>
 <div id="status"></div>
 <input type="file" id="fileIn" accept=".json,.txt,application/json,text/plain" style="display:none">
 <input type="file" id="imgIn" accept="image/*" multiple style="display:none">
@@ -382,7 +397,7 @@ const I18N = {
     image:'🖼 Bild', imageT:'Bild einfügen – oder aufs Board ziehen / mit Strg+V einfügen', imageAdded:'{n} Bild(er) eingefügt',
     imageFail:'Bild konnte nicht gelesen werden',
     linkBtnT:'Link setzen (Strg+K)', menuAddLink:'🔗 Link hinzufügen…', menuEditLink:'🔗 Link ändern…',
-    menuOpenLink:'↗ Link öffnen', menuRemoveLink:'✕ Link entfernen', menuDup:'⧉ Duplizieren', menuNewNote:'🟨 Neue Notiz hier', menuTitle:'Menü', menuEdit:'✎ Text bearbeiten', menuText:'𝐓 Text hier', menuFrame:'▭ Rahmen hier', menuPen:'✏️ Zeichnen', menuImage:'🖼 Bild einfügen', menuUndo:'↶ Rückgängig', menuRedo:'↷ Wiederholen', menuPdf:'📄 Als PDF speichern', menuLive:'📡 Live / Teilen', menuHelp:'❔ Hilfe', savedAs:'Gespeichert: {name}', shareFail:'Teilen ging nicht ({why}) – Datei wurde heruntergeladen', shareFailSub:'Bitte mach einen Screenshot davon für Claude', shareLink:'Link teilen', menuExport:'💾 Speichern / teilen', menuImport:'📂 Öffnen', menuGridOff:'▦ Raster aus', menuGridOn:'▦ Raster an', gridHide:'Raster ausblenden', gridShow:'Raster einblenden', menuAddCheck:'☑ Checkbox hinzufügen', menuGroup:'⛶ Gruppieren', menuUngroup:'⛶ Gruppe auflösen', menuUnrot:'⟲ Drehung zurücksetzen', group:'⛶ Gruppieren', groupT:'Skizzen und Bilder gruppieren (Strg+G)', ungroup:'⛶ Auflösen', ungroupT:'Gruppe auflösen (Strg+Shift+G)', groupNeed:'Mindestens zwei Skizzen oder Bilder auswählen', grouped:'{n} Teile gruppiert', menuRemoveCheck:'☐ Checkbox entfernen',
+    menuOpenLink:'↗ Link öffnen', menuRemoveLink:'✕ Link entfernen', menuDup:'⧉ Duplizieren', menuNewNote:'🟨 Neue Notiz hier', menuTitle:'Menü', menuEdit:'✎ Text bearbeiten', menuText:'𝐓 Text hier', menuFrame:'▭ Rahmen hier', menuPen:'✏️ Zeichnen', menuImage:'🖼 Bild einfügen', menuUndo:'↶ Rückgängig', menuRedo:'↷ Wiederholen', menuPdf:'📄 Als PDF speichern', menuLive:'📡 Live / Teilen', menuHelp:'❔ Hilfe', savedAs:'Gespeichert: {name}', shareFail:'Teilen ging nicht ({why}) – Datei wurde heruntergeladen', shareFailSub:'Bitte mach einen Screenshot davon für Claude', shareLink:'Link teilen', guest:'Gast', youTag:'du', menuSearch:'🔍 Suchen', menuSearchOn:'🔍 „{q}“', menuSearchQ:'Suchen nach … (leer = alles zeigen)', menuSearchGo:'Suchen', menuDark:'🌙 Dunkel', menuLight:'☀️ Hell', menuLang:'🌐 English', menuNewBoard:'➕ Neues Board', menuRename:'✎ Umbenennen', menuDelBoard:'🗑 Board löschen', yourName:'Dein Name (sehen die anderen):', menuExport:'💾 Speichern / teilen', menuImport:'📂 Öffnen', menuGridOff:'▦ Raster aus', menuGridOn:'▦ Raster an', gridHide:'Raster ausblenden', gridShow:'Raster einblenden', menuAddCheck:'☑ Checkbox hinzufügen', menuGroup:'⛶ Gruppieren', menuUngroup:'⛶ Gruppe auflösen', menuUnrot:'⟲ Drehung zurücksetzen', group:'⛶ Gruppieren', groupT:'Skizzen und Bilder gruppieren (Strg+G)', ungroup:'⛶ Auflösen', ungroupT:'Gruppe auflösen (Strg+Shift+G)', groupNeed:'Mindestens zwei Skizzen oder Bilder auswählen', grouped:'{n} Teile gruppiert', menuRemoveCheck:'☐ Checkbox entfernen',
     kCtrl:'Strg', kDel:'Entf', dlgLink:'Wohin soll der Link führen?',
     dlgLinkSub:'Webadresse, Mail-Adresse oder Datei-Pfad – Enter bestätigt.', linkBad:'⚠ Das ist keine gültige Adresse', linkSet:'🔗 Link gesetzt', undoT:'Rückgängig (Strg+Z)', redoT:'Wiederholen (Strg+Y)', searchPh:'Suchen…',
     zoomOutT:'Herauszoomen', zoomT:'Auf 100 % setzen', zoomInT:'Hineinzoomen', fit:'⤢ Alles', fitT:'Alles zeigen (0)',
@@ -410,7 +425,7 @@ const I18N = {
     dlgNew:'Name des neuen Boards', dlgRename:'Board umbenennen', dlgDel:'Board „{name}“ wirklich löschen?',
     dlgDelSub:'Das kann nicht rückgängig gemacht werden. Tipp: vorher exportieren.',
     ok:'OK', cancel:'Abbrechen', create:'Anlegen', save:'Speichern', delete:'Löschen',
-    hintTouchHtml:'<b>Doppelt tippen</b> für eine neue Notiz · <b>lange drücken</b> für das Menü<br><small>Ein Finger verschiebt · zwei Finger zoomen · ✏️ zum Zeichnen</small>',
+    hintTouchHtml:'<b>Doppelt tippen</b> für eine neue Notiz · <b>☰</b> oben links (oder lange drücken) für das Menü<br><small>Ein Finger verschiebt · zwei Finger zoomen · ✏️ zum Zeichnen</small>',
     hintHtml:'Doppelklick irgendwo, um eine Notiz anzulegen<br><small>oder <kbd>N</kbd> Notiz · <kbd>T</kbd> Text · <kbd>R</kbd> Rahmen · <kbd>P</kbd> Stift<br>Bilder hineinziehen oder Screenshot mit <kbd>Strg</kbd>+<kbd>V</kbd> einfügen</small>',
     helpHtml:`<h3>Bedienung</h3><div class="hcols">
     <section><h4>Anlegen &amp; Bearbeiten</h4><table>
@@ -457,6 +472,7 @@ const I18N = {
       <tr><td><kbd>Strg</kbd>+<kbd>F</kbd></td><td>Suchen</td></tr>
     </table></section>
     <section><h4>Handy &amp; Tablet</h4><table>
+      <tr><td>☰ oben links</td><td>Menü mit allen Funktionen, Board wechseln, Suchen, Live; 🟢 daneben = wer online ist</td></tr>
       <tr><td>Lange drücken</td><td>Menü mit allen Funktionen (auf einem Element: dessen Menü, wie Rechtsklick)</td></tr>
       <tr><td>Doppelt tippen</td><td>Leere Fläche: neue Notiz · Element: Text bearbeiten</td></tr>
       <tr><td>Ein Finger</td><td>Board verschieben oder Element ziehen</td></tr>
@@ -480,7 +496,7 @@ const I18N = {
     image:'🖼 Image', imageT:'Add an image – or drag it onto the board / paste with Ctrl+V', imageAdded:'{n} image(s) added',
     imageFail:'Could not read the image',
     linkBtnT:'Set link (Ctrl+K)', menuAddLink:'🔗 Add link…', menuEditLink:'🔗 Edit link…',
-    menuOpenLink:'↗ Open link', menuRemoveLink:'✕ Remove link', menuDup:'⧉ Duplicate', menuNewNote:'🟨 New note here', menuTitle:'Menu', menuEdit:'✎ Edit text', menuText:'𝐓 Text here', menuFrame:'▭ Frame here', menuPen:'✏️ Draw', menuImage:'🖼 Insert image', menuUndo:'↶ Undo', menuRedo:'↷ Redo', menuPdf:'📄 Save as PDF', menuLive:'📡 Live / share', menuHelp:'❔ Help', savedAs:'Saved: {name}', shareFail:'Sharing didn\'t work ({why}) – file was downloaded', shareFailSub:'Please take a screenshot of this for Claude', shareLink:'Share link', menuExport:'💾 Save / share', menuImport:'📂 Open', menuGridOff:'▦ Grid off', menuGridOn:'▦ Grid on', gridHide:'Hide grid', gridShow:'Show grid', menuAddCheck:'☑ Add checkbox', menuGroup:'⛶ Group', menuUngroup:'⛶ Ungroup', menuUnrot:'⟲ Reset rotation', group:'⛶ Group', groupT:'Group drawings and images (Ctrl+G)', ungroup:'⛶ Ungroup', ungroupT:'Ungroup (Ctrl+Shift+G)', groupNeed:'Select at least two drawings or images', grouped:'{n} parts grouped', menuRemoveCheck:'☐ Remove checkbox',
+    menuOpenLink:'↗ Open link', menuRemoveLink:'✕ Remove link', menuDup:'⧉ Duplicate', menuNewNote:'🟨 New note here', menuTitle:'Menu', menuEdit:'✎ Edit text', menuText:'𝐓 Text here', menuFrame:'▭ Frame here', menuPen:'✏️ Draw', menuImage:'🖼 Insert image', menuUndo:'↶ Undo', menuRedo:'↷ Redo', menuPdf:'📄 Save as PDF', menuLive:'📡 Live / share', menuHelp:'❔ Help', savedAs:'Saved: {name}', shareFail:'Sharing didn\'t work ({why}) – file was downloaded', shareFailSub:'Please take a screenshot of this for Claude', shareLink:'Share link', guest:'Guest', youTag:'you', menuSearch:'🔍 Search', menuSearchOn:'🔍 “{q}”', menuSearchQ:'Search for … (empty = show all)', menuSearchGo:'Search', menuDark:'🌙 Dark', menuLight:'☀️ Light', menuLang:'🌐 Deutsch', menuNewBoard:'➕ New board', menuRename:'✎ Rename', menuDelBoard:'🗑 Delete board', yourName:'Your name (others see it):', menuExport:'💾 Save / share', menuImport:'📂 Open', menuGridOff:'▦ Grid off', menuGridOn:'▦ Grid on', gridHide:'Hide grid', gridShow:'Show grid', menuAddCheck:'☑ Add checkbox', menuGroup:'⛶ Group', menuUngroup:'⛶ Ungroup', menuUnrot:'⟲ Reset rotation', group:'⛶ Group', groupT:'Group drawings and images (Ctrl+G)', ungroup:'⛶ Ungroup', ungroupT:'Ungroup (Ctrl+Shift+G)', groupNeed:'Select at least two drawings or images', grouped:'{n} parts grouped', menuRemoveCheck:'☐ Remove checkbox',
     kCtrl:'Ctrl', kDel:'Del', dlgLink:'Where should the link go?',
     dlgLinkSub:'Web address, email address or file path – Enter confirms.', linkBad:'⚠ That is not a valid address', linkSet:'🔗 Link set', undoT:'Undo (Ctrl+Z)', redoT:'Redo (Ctrl+Y)', searchPh:'Search…',
     zoomOutT:'Zoom out', zoomT:'Reset to 100 %', zoomInT:'Zoom in', fit:'⤢ Fit', fitT:'Show everything (0)',
@@ -508,7 +524,7 @@ const I18N = {
     dlgNew:'Name of the new board', dlgRename:'Rename board', dlgDel:'Really delete board “{name}”?',
     dlgDelSub:'This cannot be undone. Tip: export it first.',
     ok:'OK', cancel:'Cancel', create:'Create', save:'Save', delete:'Delete',
-    hintTouchHtml:'<b>Double-tap</b> to add a note · <b>long-press</b> for the menu<br><small>One finger moves · two fingers zoom · ✏️ to draw</small>',
+    hintTouchHtml:'<b>Double-tap</b> to add a note · <b>☰</b> top left (or long-press) for the menu<br><small>One finger moves · two fingers zoom · ✏️ to draw</small>',
     hintHtml:'Double-click anywhere to add a note<br><small>or <kbd>N</kbd> note · <kbd>T</kbd> text · <kbd>R</kbd> frame · <kbd>P</kbd> pen<br>Drag in images or paste a screenshot with <kbd>Ctrl</kbd>+<kbd>V</kbd></small>',
     helpHtml:`<h3>How to use</h3><div class="hcols">
     <section><h4>Create &amp; edit</h4><table>
@@ -555,6 +571,7 @@ const I18N = {
       <tr><td><kbd>Ctrl</kbd>+<kbd>F</kbd></td><td>Search</td></tr>
     </table></section>
     <section><h4>Phone &amp; tablet</h4><table>
+      <tr><td>☰ top left</td><td>Menu with all functions, switch board, search, live; 🟢 next to it = who is online</td></tr>
       <tr><td>Long-press</td><td>Menu with all functions (on an item: its menu, like right-click)</td></tr>
       <tr><td>Double-tap</td><td>Empty space: new note · item: edit text</td></tr>
       <tr><td>One finger</td><td>Move the board or drag an item</td></tr>
@@ -583,7 +600,7 @@ if (IS_TOUCH) document.body.classList.add('touch');
 const IS_PHONE = IS_TOUCH || (navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
   || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 if (IS_PHONE) document.body.classList.add('touch');
-const BUILD = '2026-12-03h';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
+const BUILD = '2026-12-03j';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
 const MAC_HELP = {
   de: '<tr><td>Trackpad</td><td>Zwei Finger wischen = verschieben · auseinanderziehen = zoomen</td></tr><tr><td><kbd>Ctrl</kbd>+Klick</td><td>Wie Rechtsklick (Menü)</td></tr>',
   en: '<tr><td>Trackpad</td><td>Two-finger swipe = move · pinch = zoom</td></tr><tr><td><kbd>Ctrl</kbd>+click</td><td>Same as right-click (menu)</td></tr>' };
@@ -1652,7 +1669,10 @@ function openMenu(id, cx, cy, big = false) {      // big = per Finger geöffnet 
     return `<button data-m="${act}">${inner}${key ? `<kbd>${key}</kbd>` : ''}</button>`;
   };
   const sep = '<span class="sep"></span>';
-  let h = big ? `<div class="mhead"><span>${it ? escapeHtml(((it.text || '').split('\n')[0] || t('ph_' + it.type) || '').slice(0, 28)) : t('menuTitle')}</span><button data-m="close">✕</button></div>` : '';
+  // Kopf: bei einem Element dessen Text, sonst die Board-Auswahl (Handy hat keine Leiste)
+  const head = it ? `<span>${escapeHtml(((it.text || '').split('\n')[0] || t('ph_' + it.type) || '').slice(0, 28))}</span>`
+    : `<select data-m="board" title="${t('boardSwitch')}">${store.order.map(bid => `<option value="${bid}"${bid === store.current ? ' selected' : ''}>${escapeHtml(store.boards[bid].name)}</option>`).join('')}</select>`;
+  let h = big ? `<div class="mhead">${head}<button data-m="close">✕</button></div>` : '';
   if (big && it && DEF[it.type]) h += b('edit', t('menuEdit')) + sep;   // Handy: Text bearbeiten
   if (it && it.type !== 'draw') {
     h += b('link', it.url ? t('menuEditLink') : t('menuAddLink'), t('kCtrl') + '+K');
@@ -1671,21 +1691,37 @@ function openMenu(id, cx, cy, big = false) {      // big = per Finger geöffnet 
     h += b('note', t('menuNewNote')) + b('text', t('menuText')) + b('frame', t('menuFrame')) + sep +
          b('pen', t('menuPen')) + b('image', t('menuImage')) + sep +
          b('undo', t('menuUndo')) + b('redo', t('menuRedo')) + b('fit', '⤢ ' + t('fitT').replace(/\s*\(0\)/, '')) + sep +
-         b('grid', t(gridOn ? 'menuGridOff' : 'menuGridOn')) + b('export', t('menuExport')) + b('import', t('menuImport')) +
-         b('pdf', t('menuPdf')) + b('live', t('menuLive')) + b('help', t('menuHelp'));
+         b('search', searchTerm ? t('menuSearchOn', { q: searchTerm.slice(0, 12) }) : t('menuSearch')) +
+         b('grid', t(gridOn ? 'menuGridOff' : 'menuGridOn')) +
+         b('theme', t(document.body.classList.contains('dark') ? 'menuLight' : 'menuDark')) + b('lang', t('menuLang')) + sep +
+         b('export', t('menuExport')) + b('import', t('menuImport')) + b('pdf', t('menuPdf')) + b('live', t('menuLive')) + sep +
+         b('nb', t('menuNewBoard')) + b('rn', t('menuRename')) + b('db', t('menuDelBoard')) + b('help', t('menuHelp'));
   else h += b('note', t('menuNewNote')) + b('fit', t('fitT').replace(/\s*\(0\)/, ''), '0');
   menu.innerHTML = h;
   menuCtx = { id, at: toWorld(cx, cy), t0: Date.now() };
   menu.classList.toggle('big', big);
   menu.classList.add('show');
   const r = menu.getBoundingClientRect();
-  if (big) { menu.style.left = menu.style.top = ''; menu.scrollTop = 0; }
+  menu.style.gridAutoRows = '';
+  if (big) {
+    menu.style.left = menu.style.top = ''; menu.scrollTop = 0;
+    // wenige Kacheln (z.B. Menü einer Notiz): nicht über die ganze Höhe strecken
+    const t0 = menu.querySelector(':scope > button'), cap = Math.round(Math.min(innerWidth, innerHeight) * 0.32);
+    if (t0 && t0.getBoundingClientRect().height > cap) menu.style.gridAutoRows = cap + 'px';
+  }
   else {
     menu.style.left = Math.min(cx, innerWidth - r.width - 8) + 'px';
     menu.style.top = Math.min(cy, innerHeight - r.height - 8) + 'px';
   }
 }
 menu.addEventListener('pointerdown', e => e.stopPropagation());
+menu.addEventListener('change', e => {   // Board-Auswahl im Kopf des großen Menüs
+  if (e.target.dataset.m !== 'board') return;
+  closeMenu(); if (e.target.value !== store.current) switchBoard(e.target.value);
+});
+// Handy/Tablet: Menü-Knopf oben links öffnet das große Menü; Live-Anzeige daneben öffnet die Live-Liste
+$('bMenu').onclick = () => openMenu(null, innerWidth / 2, innerHeight / 2, true);
+$('bLiveMini').onclick = () => $('bLive').click();
 menu.addEventListener('click', e => {
   const btn = e.target.closest('button');
   if (!menuCtx || Date.now() - menuCtx.t0 < 300) return;   // Loslassen nach langem Drücken ist kein Klick
@@ -1718,6 +1754,15 @@ menu.addEventListener('click', e => {
   else if (a === 'redo') redo();
   else if (a === 'pdf') printBoard();
   else if (a === 'grid') toggleGrid();
+  else if (a === 'search') ask(t('menuSearchQ'), { value: searchTerm, ok: t('menuSearchGo') }).then(v => {
+    if (v === undefined) return;
+    const s = $('search'); s.value = askLast === 'ok' ? (v || '') : searchTerm; s.dispatchEvent(new Event('input'));
+  });
+  else if (a === 'theme') $('bTheme').click();
+  else if (a === 'lang') $('bLang').click();
+  else if (a === 'nb') $('bNew').click();
+  else if (a === 'rn') $('bRename').click();
+  else if (a === 'db') $('bDel').click();
   else if (a === 'export') exportBoard();
   else if (a === 'import') $('fileIn').click();
   else if (a === 'live') $('bLive').click();
@@ -2293,12 +2338,13 @@ window.addEventListener('beforeunload', () => {
 
 /* ================= Dialog (statt Browser-Popups) ================= */
 let dlgOpen = false;
-function ask(msg, { value = null, sub = '', ok = t('ok'), danger = false, noCancel = false, password = false, alt = null } = {}) {
+let askLast = null;   // welcher Knopf zuletzt: 'ok' | 'cancel' | 'alt'
+function ask(msg, { value = null, sub = '', ok = t('ok'), danger = false, noCancel = false, password = false, alt = null, placeholder = '' } = {}) {
   return new Promise(resolve => {
     const back = $('dlgBack'), inp = $('dlgIn'), okB = $('dlgOk'), cancelB = $('dlgCancel'), altB = $('dlgAlt');
-    inp.type = password ? 'password' : 'text';
+    inp.type = password ? 'password' : 'text'; inp.placeholder = placeholder; askLast = 'cancel';
     altB.textContent = alt || ''; altB.style.display = alt ? '' : 'none';
-    altB.onclick = () => close('alt');
+    altB.onclick = () => { askLast = 'alt'; close('alt'); };
     if (editing) stopEdit();
     dlgOpen = true;
     $('dlgMsg').textContent = msg;
@@ -2313,7 +2359,7 @@ function ask(msg, { value = null, sub = '', ok = t('ok'), danger = false, noCanc
       okB.onclick = cancelB.onclick = altB.onclick = back.onkeydown = back.onpointerdown = null;
       resolve(v);
     };
-    okB.onclick = () => close(value === null ? true : (inp.value.trim() || null));
+    okB.onclick = () => { askLast = 'ok'; close(value === null ? true : (inp.value.trim() || null)); };
     cancelB.onclick = () => close(null);
     back.onpointerdown = ev => { if (ev.target === back) close(null); };
     back.onkeydown = ev => {
@@ -2408,7 +2454,7 @@ async function liveConnect(b) {
   const root = F.ref(F.db, 'rooms/' + b.live.room);
   const s = { b, F, key, root, R: p => F.child(root, p), out: Promise.resolve(), inq: Promise.resolve(),
     mine: new Map(), offs: [], refOf: new Map(), imgs: new Map(), loading: new Set(), uploaded: new Set(),
-    idRef: new Map(), order: null, users: 1, online: false };
+    idRef: new Map(), order: null, users: 1, online: false, people: [] };
   const has = (await F.get(F.query(s.R('items'), F.limitToFirst(1)))).exists();
   if (b !== board || live) return;            // inzwischen gewechselt
   live = s;
@@ -2431,11 +2477,27 @@ async function liveConnect(b) {
   const me = s.R('presence/' + CLIENT);
   s.offs.push(F.onValue(F.ref(F.db, '.info/connected'), sn => {
     s.online = !!sn.val();
-    if (s.online && live === s) { F.onDisconnect(me).remove(); F.set(me, Date.now()).catch(liveError); }
+    if (s.online && live === s) { F.onDisconnect(me).remove(); livePresence(s); }
     liveBadge();
   }));
-  s.offs.push(F.onValue(s.R('presence'), sn => { s.users = Math.max(1, sn.size); liveBadge(); }));
+  s.offs.push(F.onValue(s.R('presence'), sn => {
+    s.users = Math.max(1, sn.size); liveBadge();
+    const raw = sn.val() || {};
+    // Wer ist da? Name + Gerät verschlüsselt (wie alles andere); alte Versionen schicken nur eine Zahl
+    Promise.all(Object.entries(raw).map(async ([id, v]) => {
+      let p = {};
+      if (typeof v === 'string') try { p = JSON.parse(await unseal(s.key, v)); } catch (e) {}
+      return { id, name: p.n || '', dev: p.d || '', me: id === CLIENT };
+    })).then(list => { if (live === s) s.people = list.sort((a, b) => b.me - a.me || a.name.localeCompare(b.name)); });
+  }));
   liveBadge();
+}
+const USER_KEY = 'brainstorm-board.user';
+let userName = '';
+try { userName = (LS && LS.getItem(USER_KEY)) || ''; } catch (e) {}
+async function livePresence(s) {            // eigenen Namen + Gerät (📱/💻) in die Anwesenheitsliste schreiben
+  try { await s.F.set(s.R('presence/' + CLIENT), await seal(s.key, JSON.stringify({ n: userName, d: IS_PHONE ? '📱' : '💻' }))); }
+  catch (e) { liveError(e); }
 }
 function liveClose() {
   if (!live) return;
@@ -2554,6 +2616,7 @@ function liveLoadImg(s, k) {
 function liveBadge() {
   const bt = $('bLive'); if (!bt) return;
   bt.innerHTML = !board.live ? '📡<span class="lbl"> Live</span>' : (live && live.online) ? '🟢 ' + live.users : '🔴<span class="lbl"> ' + t('liveOffline') + '</span>';
+  $('bLiveMini').textContent = !board.live ? '' : (live && live.online) ? '🟢 ' + live.users : '🔴';
 }
 const liveLink = () => location.href.split('#')[0] + '#live=' + encodeURIComponent(board.live.name);
 async function liveStart(prefName) {
@@ -2582,8 +2645,17 @@ $('bLive').onclick = async () => {
   if (!board.live) return liveStart();
   const link = liveLink();
   const canShareLink = IS_PHONE && navigator.share;
-  const r = await ask(t('liveInfo', { name: board.live.name, n: live && live.online ? live.users : 0 }),
-    { sub: link, ok: t(canShareLink ? 'shareLink' : 'copyLink'), alt: t('liveLeave') });
+  // Wer ist gerade dabei (eigener Eintrag zuerst), darunter der Link und das Feld für den eigenen Namen
+  const people = live && live.people.length ? live.people : [{ me: true, name: userName, dev: IS_PHONE ? '📱' : '💻' }];
+  const list = people.map(p => '🟢 ' + (p.dev ? p.dev + ' ' : '') + (p.me ? (userName || t('guest')) + ' (' + t('youTag') + ')' : (p.name || t('guest')))).join('\n');
+  let r = await ask(t('liveInfo', { name: board.live.name, n: live && live.online ? live.users : 0 }),
+    { sub: list + '\n\n' + link + '\n\n' + t('yourName'), value: userName, placeholder: t('guest'),
+      ok: t(canShareLink ? 'shareLink' : 'copyLink'), alt: t('liveLeave') });
+  if (r !== 'alt') {                  // Name übernehmen, egal welcher Knopf (außer "Live beenden")
+    const nn = $('dlgIn').value.trim().slice(0, 30);
+    if (nn !== userName) { userName = nn; try { LS && LS.setItem(USER_KEY, nn); } catch (e) {} if (live) livePresence(live); }
+    r = askLast === 'ok';             // OK auch mit leerem Namen = Link teilen/kopieren
+  }
   if (r === true && canShareLink) {   // Handy: Link über das Teilen-Menü schicken (WhatsApp, Mail, …)
     try { await navigator.share({ title: "Oli's Pinboard – " + board.live.name, url: link }); return; }
     catch (e) { if (e.name === 'AbortError') return; }
