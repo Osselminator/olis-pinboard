@@ -290,6 +290,8 @@
     font-size:clamp(22px, 5.5vmin, 34px); border-radius:max(12px, 2.6vmin); background:var(--ui); color:var(--txt);
     box-shadow:0 4px 16px rgba(0,0,0,.16); display:flex; align-items:center; justify-content:center; gap:.25em; }
   body.touch #fab #bLiveMini:empty { display:none; }
+  body.touch #fab { translate:var(--vvx, 0px) var(--vvt, 0px); }
+  body.touch #ctx, body.touch #penbar, body.touch #status { translate:var(--vvx, 0px) var(--vvb, 0px); }
   body.touch #viewport { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
   body.touch #viewport [contenteditable="true"], body.touch #viewport [contenteditable="plaintext-only"] { -webkit-user-select:text; user-select:text; }
   #menu.big .mhead select { font:inherit; font-weight:700; max-width:70%; padding:.25em .4em; border-radius:max(8px, 1.6vmin);
@@ -600,7 +602,7 @@ if (IS_TOUCH) document.body.classList.add('touch');
 const IS_PHONE = IS_TOUCH || (navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
   || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 if (IS_PHONE) document.body.classList.add('touch');
-const BUILD = '2026-12-03k';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
+const BUILD = '2026-12-03m';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
 const MAC_HELP = {
   de: '<tr><td>Trackpad</td><td>Zwei Finger wischen = verschieben · auseinanderziehen = zoomen</td></tr><tr><td><kbd>Ctrl</kbd>+Klick</td><td>Wie Rechtsklick (Menü)</td></tr>',
   en: '<tr><td>Trackpad</td><td>Two-finger swipe = move · pinch = zoom</td></tr><tr><td><kbd>Ctrl</kbd>+click</td><td>Same as right-click (menu)</td></tr>' };
@@ -2349,6 +2351,16 @@ function fixScroll() {
 window.addEventListener('focusout', () => setTimeout(fixScroll, 120));
 window.addEventListener('focus', () => setTimeout(fixScroll, 120));
 if (window.visualViewport) visualViewport.addEventListener('resize', () => setTimeout(fixScroll, 120));
+/* Zusätzlich: Knöpfe und Leisten immer im sichtbaren Ausschnitt halten, auch wenn iOS den Ausschnitt
+   nach der Tastatur noch eine Weile verschoben lässt (oben: ☰/Live, unten: Auswahl-/Stiftleiste, Meldung) */
+function vvSync() {
+  const v = window.visualViewport; if (!v) return;
+  const st = document.body.style, lh = document.documentElement.clientHeight;
+  st.setProperty('--vvx', Math.round(v.offsetLeft) + 'px');
+  st.setProperty('--vvt', Math.round(v.offsetTop) + 'px');
+  st.setProperty('--vvb', Math.round(Math.min(0, v.offsetTop + v.height - lh)) + 'px');
+}
+if (window.visualViewport) { visualViewport.addEventListener('resize', vvSync); visualViewport.addEventListener('scroll', vvSync); }
 let askLast = null;   // welcher Knopf zuletzt: 'ok' | 'cancel' | 'alt'
 function ask(msg, { value = null, sub = '', ok = t('ok'), danger = false, noCancel = false, password = false, alt = null, placeholder = '', focus = true } = {}) {
   return new Promise(resolve => {
@@ -2370,7 +2382,7 @@ function ask(msg, { value = null, sub = '', ok = t('ok'), danger = false, noCanc
       back.classList.remove('show'); dlgOpen = false;
       okB.onclick = cancelB.onclick = altB.onclick = back.onkeydown = back.onpointerdown = null;
       if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();   // Tastatur zu
-      fixScroll(); setTimeout(fixScroll, 350);
+      fixScroll(); setTimeout(fixScroll, 350); setTimeout(fixScroll, 900);
       resolve(v);
     };
     okB.onclick = () => { askLast = 'ok'; close(value === null ? true : (inp.value.trim() || null)); };
@@ -2656,7 +2668,7 @@ async function liveStart(prefName) {
   } catch (err) { liveError(err); }
 }
 $('bLive').onclick = async () => {
-  if (!board.live) return liveStart();
+  if (!board.live) return liveStart(pendingLive);
   const link = liveLink();
   const canShareLink = IS_PHONE && navigator.share;
   // Wer ist gerade dabei (eigener Eintrag zuerst), darunter der Link und das Feld für den eigenen Namen
@@ -2685,14 +2697,26 @@ $('bLive').onclick = async () => {
 
 $('logo').src = document.querySelector('link[rel=icon]').href;   // same picture as the tab icon
 refreshBoardSel(); render(); updateUndo(); applyLang();
-(function liveInit() {                       // Link mit #live=Name → passendes Board öffnen oder beitreten
+/* Link mit #live=Name: nur beim ERSTEN Öffnen dieses Links beitreten bzw. zum Board springen.
+   Danach (Lesezeichen, Neuladen) öffnet die Seite einfach das zuletzt benutzte Board; Teilen/Beitreten über 📡 Live. */
+const LIVE_SEEN_KEY = 'brainstorm-board.liveSeen';
+let pendingLive = null;                      // Name aus einem abgelehnten Link → 📡 Live schlägt ihn vor
+(function liveInit() {
   const m = /[#&]live=([^&]+)/.exec(location.hash);
-  const name = m ? decodeURIComponent(m[1]) : null;
-  const known = name && store.order.map(id => store.boards[id]).find(x => x.live && x.live.name.toLowerCase() === name.trim().toLowerCase());
-  if (known && known !== board) { switchBoard(known.id); return; }
+  const name = m ? decodeURIComponent(m[1]).trim() : null;
+  if (m) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}   // Link-Teil entfernen
+  let seen = [];
+  try { seen = JSON.parse((LS && LS.getItem(LIVE_SEEN_KEY)) || '[]'); } catch (e) {}
+  const first = name && !seen.includes(name.toLowerCase());
+  if (first) { seen.push(name.toLowerCase()); try { LS && LS.setItem(LIVE_SEEN_KEY, JSON.stringify(seen.slice(-50))); } catch (e) {} }
+  const known = name && store.order.map(id => store.boards[id]).find(x => x.live && x.live.name.toLowerCase() === name.toLowerCase());
+  if (first && known && known !== board) { switchBoard(known.id); return; }
   if (board.live) liveConnect(board).catch(liveError);
   liveBadge();
-  if (name && !known) setTimeout(() => liveStart(name), 300);
+  if (name && !known) {
+    pendingLive = name;
+    if (first) setTimeout(() => liveStart(name), 300);
+  }
 })();
 </script>
 </body>
