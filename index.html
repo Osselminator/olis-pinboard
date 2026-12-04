@@ -130,7 +130,7 @@
   .draw svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
   .draw .ink { fill:none; stroke-linecap:round; stroke-linejoin:round; }
   .draw .hitp { fill:none; stroke:transparent; stroke-linecap:round; pointer-events:stroke; cursor:move; vector-effect:non-scaling-stroke; }
-  .draw.group .hitp { stroke-width:12px; }
+  .draw.grp .hitp { stroke-width:12px; }
   .draw .hitp.area { fill:transparent; pointer-events:all; }
   #shapeStart { fill:var(--ui); stroke:var(--accent); display:none; }
   #shapeStart.near { fill:var(--accent); }
@@ -627,7 +627,7 @@ if (IS_TOUCH) document.body.classList.add('touch');
 const IS_PHONE = IS_TOUCH || (navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
   || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 if (IS_PHONE) document.body.classList.add('touch');
-const BUILD = '2026-12-04c';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
+const BUILD = '2026-12-05a';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
 const MAC_HELP = {
   de: '<tr><td>Trackpad</td><td>Zwei Finger wischen = verschieben · auseinanderziehen = zoomen</td></tr><tr><td><kbd>Ctrl</kbd>+Klick</td><td>Wie Rechtsklick (Menü)</td></tr>',
   en: '<tr><td>Trackpad</td><td>Two-finger swipe = move · pinch = zoom</td></tr><tr><td><kbd>Ctrl</kbd>+click</td><td>Same as right-click (menu)</td></tr>' };
@@ -902,7 +902,7 @@ function render() {
     if (it.type === 'draw' && it.parts) {          // gruppierte Skizze
       const svg = el.firstChild;
       svg.setAttribute('viewBox', `0 0 ${it.vw} ${it.vh}`);
-      el.classList.add('group');
+      el.classList.add('grp');   // nicht 'group' – das ist die Klasse der Leisten (weißer Hintergrund)
       if (svg._parts !== it.parts) { svg.replaceChildren(); for (const q of it.parts) buildPart(svg, q); svg._parts = it.parts; }
     } else if (it.type === 'draw') {
       const svg = el.firstChild, [p, hp] = svg.children;
