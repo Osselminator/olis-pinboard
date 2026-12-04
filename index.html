@@ -130,6 +130,10 @@
   .draw .ink { fill:none; stroke-linecap:round; stroke-linejoin:round; }
   .draw .hitp { fill:none; stroke:transparent; stroke-linecap:round; pointer-events:stroke; cursor:move; vector-effect:non-scaling-stroke; }
   .draw.group .hitp { stroke-width:12px; }
+  .draw .hitp.area { fill:transparent; pointer-events:all; }
+  #shapeStart { fill:var(--ui); stroke:var(--accent); display:none; }
+  #shapeStart.near { fill:var(--accent); }
+  #penbar .op { font-size:12px; font-weight:600; min-width:40px; }
   .draw svg image { pointer-events:auto; cursor:move; }
   .draw .rz { pointer-events:auto; }
 
@@ -290,6 +294,16 @@
     font-size:clamp(22px, 5.5vmin, 34px); border-radius:max(12px, 2.6vmin); background:var(--ui); color:var(--txt);
     box-shadow:0 4px 16px rgba(0,0,0,.16); display:flex; align-items:center; justify-content:center; gap:.25em; }
   body.touch #fab #bLiveMini:empty { display:none; }
+  /* Knöpfe untereinander: ☰ (+ Live) · Stift · Auswählen */
+  body.touch #fab { flex-direction:column; align-items:flex-start; }
+  body.touch #fab .row { display:flex; gap:max(8px, 1.6vmin); }
+  body.touch #fab button.on { background:var(--accent); color:#fff; }
+  #bPenMini .pdot { width:.55em; height:.55em; border-radius:50%; border:2px solid rgba(255,255,255,.85); box-shadow:0 0 0 1px rgba(0,0,0,.25); }
+  body.touch.pen #penbar { display:none; }       /* Handy: Stift-Einstellungen im Kachel-Menü statt Leiste */
+  #menu.big > button.on { outline:max(3px, .7vmin) solid var(--accent); outline-offset:-2px; background:rgba(59,108,255,.14); }
+  #menu.big .dot { width:min(46cqh, 40cqw); height:min(46cqh, 40cqw); border-radius:50%; box-shadow:inset 0 0 0 2px rgba(127,127,127,.45); }
+  #menu.big .pwl { width:min(60cqw, 90cqh); border-radius:99px; background:currentColor; }
+  #menu.big > button > span.dot, #menu.big > button > span.pwl { opacity:1; }
   body.touch #fab { translate:var(--vvx, 0px) var(--vvt, 0px); }
   body.touch #ctx, body.touch #penbar, body.touch #status { translate:var(--vvx, 0px) var(--vvb, 0px); }
   body.touch #viewport { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
@@ -372,7 +386,7 @@
 <div id="ctx" class="group"></div>
 <div id="penbar" class="group"></div>
 <div id="menu" class="group"></div>
-<div id="fab"><button id="bMenu" data-t="menuTitle">☰</button><button id="bLiveMini"></button></div>
+<div id="fab"><div class="row"><button id="bMenu" data-t="menuTitle">☰</button><button id="bLiveMini"></button></div><button id="bPenMini" data-t="penTitle">🖌️</button><button id="bSelMini" data-t="selModeT">⬚</button></div>
 <div id="status"></div>
 <input type="file" id="fileIn" accept=".json,.txt,application/json,text/plain" style="display:none">
 <input type="file" id="imgIn" accept="image/*" multiple style="display:none">
@@ -399,7 +413,7 @@ const I18N = {
     image:'🖼 Bild', imageT:'Bild einfügen – oder aufs Board ziehen / mit Strg+V einfügen', imageAdded:'{n} Bild(er) eingefügt',
     imageFail:'Bild konnte nicht gelesen werden',
     linkBtnT:'Link setzen (Strg+K)', menuAddLink:'🔗 Link hinzufügen…', menuEditLink:'🔗 Link ändern…',
-    menuOpenLink:'↗ Link öffnen', menuRemoveLink:'✕ Link entfernen', menuDup:'⧉ Duplizieren', menuNewNote:'🟨 Neue Notiz hier', menuTitle:'Menü', menuEdit:'✎ Text bearbeiten', menuText:'𝐓 Text hier', menuFrame:'▭ Rahmen hier', menuPen:'✏️ Zeichnen', menuImage:'🖼 Bild einfügen', menuUndo:'↶ Rückgängig', menuRedo:'↷ Wiederholen', menuPdf:'📄 Als PDF speichern', menuLive:'📡 Live / Teilen', menuHelp:'❔ Hilfe', savedAs:'Gespeichert: {name}', shareFail:'Teilen ging nicht ({why}) – Datei wurde heruntergeladen', shareFailSub:'Bitte mach einen Screenshot davon für Claude', shareLink:'Link teilen', guest:'Gast', youTag:'du', importSame:'Das Board „{name}“ gibt es schon', importSameSub:'Ersetzen: Das Board auf diesem Gerät bekommt den Stand aus der Datei. Beide behalten: Die Datei kommt als zweites Board dazu.', importReplace:'Ersetzen', importKeepBoth:'Beide behalten', importSameLive:'„{name}“ ist hier ein Live-Board', importSameLiveSub:'Live-Boards werden nicht aus einer Datei überschrieben. Die Datei kommt als zweites Board dazu.', importReplaced:'Ersetzt mit dem Stand aus der Datei: {name}', saveOver:'In „{name}“ speichern?', saveOverSub:'Überschreibt die Datei, aus der du das Board geöffnet bzw. in die du es zuletzt gespeichert hast.', saveOverOk:'Überschreiben', saveAsNew:'Neue Datei …', savedOver:'Überschrieben: {name}', saveOverFail:'Überschreiben ging nicht ({why})', menuSearch:'🔍 Suchen', menuSearchOn:'🔍 „{q}“', menuSearchQ:'Suchen nach … (leer = alles zeigen)', menuSearchGo:'Suchen', menuDark:'🌙 Dunkel', menuLight:'☀️ Hell', menuLang:'🌐 English', menuNewBoard:'➕ Neues Board', menuRename:'✎ Umbenennen', menuDelBoard:'🗑 Board löschen', yourName:'Dein Name (sehen die anderen):', menuExport:'💾 Speichern / teilen', menuImport:'📂 Öffnen', menuGridOff:'▦ Raster aus', menuGridOn:'▦ Raster an', gridHide:'Raster ausblenden', gridShow:'Raster einblenden', menuAddCheck:'☑ Checkbox hinzufügen', menuGroup:'⛶ Gruppieren', menuUngroup:'⛶ Gruppe auflösen', menuUnrot:'⟲ Drehung zurücksetzen', group:'⛶ Gruppieren', groupT:'Skizzen und Bilder gruppieren (Strg+G)', ungroup:'⛶ Auflösen', ungroupT:'Gruppe auflösen (Strg+Shift+G)', groupNeed:'Mindestens zwei Skizzen oder Bilder auswählen', grouped:'{n} Teile gruppiert', menuRemoveCheck:'☐ Checkbox entfernen',
+    menuOpenLink:'↗ Link öffnen', menuRemoveLink:'✕ Link entfernen', menuDup:'⧉ Duplizieren', menuNewNote:'🟨 Neue Notiz hier', menuTitle:'Menü', menuEdit:'✎ Text bearbeiten', menuText:'𝐓 Text hier', menuFrame:'▭ Rahmen hier', menuPen:'✏️ Zeichnen', menuImage:'🖼 Bild einfügen', menuUndo:'↶ Rückgängig', menuRedo:'↷ Wiederholen', menuPdf:'📄 Als PDF speichern', menuLive:'📡 Live / Teilen', menuHelp:'❔ Hilfe', savedAs:'Gespeichert: {name}', shareFail:'Teilen ging nicht ({why}) – Datei wurde heruntergeladen', shareFailSub:'Bitte mach einen Screenshot davon für Claude', shareLink:'Link teilen', guest:'Gast', pm_pen:'Stift', pm_brush:'Tusche', pm_quill:'Feder', pm_shape:'Fläche', penOff:'Stift aus', selModeT:'Auswählen – Finger ziehen = Rechteck, antippen = dazu/weg', selModeOn:'Auswählen: Finger ziehen = Rechteck · antippen = dazu/weg · zwei Finger = verschieben', youTag:'du', tool_shape:'Fläche – Punkte setzen, ersten Punkt wieder antippen schließt und füllt (Enter = schließen, ⌫ = letzten Punkt weg, Esc = abbrechen)', opT:'Deckkraft – durchsichtig dunkelt ab wie ein Schatten', importSame:'Das Board „{name}“ gibt es schon', importSameSub:'Ersetzen: Das Board auf diesem Gerät bekommt den Stand aus der Datei. Beide behalten: Die Datei kommt als zweites Board dazu.', importReplace:'Ersetzen', importKeepBoth:'Beide behalten', importSameLive:'„{name}“ ist hier ein Live-Board', importSameLiveSub:'Live-Boards werden nicht aus einer Datei überschrieben. Die Datei kommt als zweites Board dazu.', importReplaced:'Ersetzt mit dem Stand aus der Datei: {name}', saveOver:'In „{name}“ speichern?', saveOverSub:'Überschreibt die Datei, aus der du das Board geöffnet bzw. in die du es zuletzt gespeichert hast.', saveOverOk:'Überschreiben', saveAsNew:'Neue Datei …', savedOver:'Überschrieben: {name}', saveOverFail:'Überschreiben ging nicht ({why})', menuSearch:'🔍 Suchen', menuSearchOn:'🔍 „{q}“', menuSearchQ:'Suchen nach … (leer = alles zeigen)', menuSearchGo:'Suchen', menuDark:'🌙 Dunkel', menuLight:'☀️ Hell', menuLang:'🌐 English', menuNewBoard:'➕ Neues Board', menuRename:'✎ Umbenennen', menuDelBoard:'🗑 Board löschen', yourName:'Dein Name (sehen die anderen):', menuExport:'💾 Speichern / teilen', menuImport:'📂 Öffnen', menuGridOff:'▦ Raster aus', menuGridOn:'▦ Raster an', gridHide:'Raster ausblenden', gridShow:'Raster einblenden', menuAddCheck:'☑ Checkbox hinzufügen', menuGroup:'⛶ Gruppieren', menuUngroup:'⛶ Gruppe auflösen', menuUnrot:'⟲ Drehung zurücksetzen', group:'⛶ Gruppieren', groupT:'Skizzen und Bilder gruppieren (Strg+G)', ungroup:'⛶ Auflösen', ungroupT:'Gruppe auflösen (Strg+Shift+G)', groupNeed:'Mindestens zwei Skizzen oder Bilder auswählen', grouped:'{n} Teile gruppiert', menuRemoveCheck:'☐ Checkbox entfernen',
     kCtrl:'Strg', kDel:'Entf', dlgLink:'Wohin soll der Link führen?',
     dlgLinkSub:'Webadresse, Mail-Adresse oder Datei-Pfad – Enter bestätigt.', linkBad:'⚠ Das ist keine gültige Adresse', linkSet:'🔗 Link gesetzt', undoT:'Rückgängig (Strg+Z)', redoT:'Wiederholen (Strg+Y)', searchPh:'Suchen…',
     zoomOutT:'Herauszoomen', zoomT:'Auf 100 % setzen', zoomInT:'Hineinzoomen', fit:'⤢ Alles', fitT:'Alles zeigen (0)',
@@ -455,6 +469,7 @@ const I18N = {
     <section><h4>Stift &amp; Skizzen</h4><table>
       <tr><td><kbd>P</kbd></td><td>Stift an/aus, <kbd>Esc</kbd> beendet</td></tr>
       <tr><td>✏️ 🖌️ 🪶</td><td>Stift · Tuschepinsel · Feder</td></tr>
+      <tr><td>🔷</td><td>Fläche: Punkte setzen, ersten Punkt wieder anklicken schließt und füllt · Deckkraft 30 / 60 / 100 % (durchsichtig dunkelt ab wie ein Schatten) · Enter schließt, ⌫ nimmt den letzten Punkt weg, Esc bricht ab</td></tr>
       <tr><td><kbd>Strg</kbd> halten</td><td>Radierer</td></tr>
       <tr><td><kbd>Strg</kbd>+<kbd>G</kbd></td><td>Striche gruppieren, <kbd>Strg</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd> löst auf</td></tr>
       <tr><td>Runder Griff oben</td><td>Drehen, <kbd>Strg</kbd> = 15°-Schritte</td></tr>
@@ -475,6 +490,8 @@ const I18N = {
     </table></section>
     <section><h4>Handy &amp; Tablet</h4><table>
       <tr><td>☰ oben links</td><td>Menü mit allen Funktionen, Board wechseln, Suchen, Live; 🟢 daneben = wer online ist</td></tr>
+      <tr><td>🖌️ darunter</td><td>Stift an + Stift-Menü (Werkzeug, Farbe, Stärke bzw. Deckkraft, Radierer); der Knopf zeigt Werkzeug und Farbe · lange drücken = Stift aus</td></tr>
+      <tr><td>⬚ darunter</td><td>Auswählen: ein Finger ziehen = Rechteck, antippen = dazu/weg, ins Leere tippen = nichts mehr ausgewählt, zwei Finger = verschieben/zoomen · ⬚ nochmal = Ende</td></tr>
       <tr><td>Lange drücken</td><td>Menü mit allen Funktionen (auf einem Element: dessen Menü, wie Rechtsklick)</td></tr>
       <tr><td>Doppelt tippen</td><td>Leere Fläche: neue Notiz · Element: Text bearbeiten</td></tr>
       <tr><td>Ein Finger</td><td>Board verschieben oder Element ziehen</td></tr>
@@ -498,7 +515,7 @@ const I18N = {
     image:'🖼 Image', imageT:'Add an image – or drag it onto the board / paste with Ctrl+V', imageAdded:'{n} image(s) added',
     imageFail:'Could not read the image',
     linkBtnT:'Set link (Ctrl+K)', menuAddLink:'🔗 Add link…', menuEditLink:'🔗 Edit link…',
-    menuOpenLink:'↗ Open link', menuRemoveLink:'✕ Remove link', menuDup:'⧉ Duplicate', menuNewNote:'🟨 New note here', menuTitle:'Menu', menuEdit:'✎ Edit text', menuText:'𝐓 Text here', menuFrame:'▭ Frame here', menuPen:'✏️ Draw', menuImage:'🖼 Insert image', menuUndo:'↶ Undo', menuRedo:'↷ Redo', menuPdf:'📄 Save as PDF', menuLive:'📡 Live / share', menuHelp:'❔ Help', savedAs:'Saved: {name}', shareFail:'Sharing didn\'t work ({why}) – file was downloaded', shareFailSub:'Please take a screenshot of this for Claude', shareLink:'Share link', guest:'Guest', youTag:'you', importSame:'The board “{name}” already exists', importSameSub:'Replace: the board on this device gets the content from the file. Keep both: the file is added as a second board.', importReplace:'Replace', importKeepBoth:'Keep both', importSameLive:'“{name}” is a live board here', importSameLiveSub:'Live boards are not overwritten from a file. The file is added as a second board.', importReplaced:'Replaced with the file content: {name}', saveOver:'Save to “{name}”?', saveOverSub:'Overwrites the file you opened this board from or last saved it to.', saveOverOk:'Overwrite', saveAsNew:'New file …', savedOver:'Overwritten: {name}', saveOverFail:'Overwriting failed ({why})', menuSearch:'🔍 Search', menuSearchOn:'🔍 “{q}”', menuSearchQ:'Search for … (empty = show all)', menuSearchGo:'Search', menuDark:'🌙 Dark', menuLight:'☀️ Light', menuLang:'🌐 Deutsch', menuNewBoard:'➕ New board', menuRename:'✎ Rename', menuDelBoard:'🗑 Delete board', yourName:'Your name (others see it):', menuExport:'💾 Save / share', menuImport:'📂 Open', menuGridOff:'▦ Grid off', menuGridOn:'▦ Grid on', gridHide:'Hide grid', gridShow:'Show grid', menuAddCheck:'☑ Add checkbox', menuGroup:'⛶ Group', menuUngroup:'⛶ Ungroup', menuUnrot:'⟲ Reset rotation', group:'⛶ Group', groupT:'Group drawings and images (Ctrl+G)', ungroup:'⛶ Ungroup', ungroupT:'Ungroup (Ctrl+Shift+G)', groupNeed:'Select at least two drawings or images', grouped:'{n} parts grouped', menuRemoveCheck:'☐ Remove checkbox',
+    menuOpenLink:'↗ Open link', menuRemoveLink:'✕ Remove link', menuDup:'⧉ Duplicate', menuNewNote:'🟨 New note here', menuTitle:'Menu', menuEdit:'✎ Edit text', menuText:'𝐓 Text here', menuFrame:'▭ Frame here', menuPen:'✏️ Draw', menuImage:'🖼 Insert image', menuUndo:'↶ Undo', menuRedo:'↷ Redo', menuPdf:'📄 Save as PDF', menuLive:'📡 Live / share', menuHelp:'❔ Help', savedAs:'Saved: {name}', shareFail:'Sharing didn\'t work ({why}) – file was downloaded', shareFailSub:'Please take a screenshot of this for Claude', shareLink:'Share link', guest:'Guest', pm_pen:'Pen', pm_brush:'Ink', pm_quill:'Quill', pm_shape:'Shape', penOff:'Pen off', selModeT:'Select – drag a finger = rectangle, tap = add/remove', selModeOn:'Select: drag = rectangle · tap = add/remove · two fingers = move view', youTag:'you', tool_shape:'Shape – place points, tap the first point again to close and fill (Enter = close, ⌫ = remove last point, Esc = cancel)', opT:'Opacity – see-through darkens like a shadow', importSame:'The board “{name}” already exists', importSameSub:'Replace: the board on this device gets the content from the file. Keep both: the file is added as a second board.', importReplace:'Replace', importKeepBoth:'Keep both', importSameLive:'“{name}” is a live board here', importSameLiveSub:'Live boards are not overwritten from a file. The file is added as a second board.', importReplaced:'Replaced with the file content: {name}', saveOver:'Save to “{name}”?', saveOverSub:'Overwrites the file you opened this board from or last saved it to.', saveOverOk:'Overwrite', saveAsNew:'New file …', savedOver:'Overwritten: {name}', saveOverFail:'Overwriting failed ({why})', menuSearch:'🔍 Search', menuSearchOn:'🔍 “{q}”', menuSearchQ:'Search for … (empty = show all)', menuSearchGo:'Search', menuDark:'🌙 Dark', menuLight:'☀️ Light', menuLang:'🌐 Deutsch', menuNewBoard:'➕ New board', menuRename:'✎ Rename', menuDelBoard:'🗑 Delete board', yourName:'Your name (others see it):', menuExport:'💾 Save / share', menuImport:'📂 Open', menuGridOff:'▦ Grid off', menuGridOn:'▦ Grid on', gridHide:'Hide grid', gridShow:'Show grid', menuAddCheck:'☑ Add checkbox', menuGroup:'⛶ Group', menuUngroup:'⛶ Ungroup', menuUnrot:'⟲ Reset rotation', group:'⛶ Group', groupT:'Group drawings and images (Ctrl+G)', ungroup:'⛶ Ungroup', ungroupT:'Ungroup (Ctrl+Shift+G)', groupNeed:'Select at least two drawings or images', grouped:'{n} parts grouped', menuRemoveCheck:'☐ Remove checkbox',
     kCtrl:'Ctrl', kDel:'Del', dlgLink:'Where should the link go?',
     dlgLinkSub:'Web address, email address or file path – Enter confirms.', linkBad:'⚠ That is not a valid address', linkSet:'🔗 Link set', undoT:'Undo (Ctrl+Z)', redoT:'Redo (Ctrl+Y)', searchPh:'Search…',
     zoomOutT:'Zoom out', zoomT:'Reset to 100 %', zoomInT:'Zoom in', fit:'⤢ Fit', fitT:'Show everything (0)',
@@ -554,6 +571,7 @@ const I18N = {
     <section><h4>Pen &amp; drawings</h4><table>
       <tr><td><kbd>P</kbd></td><td>Pen on/off, <kbd>Esc</kbd> to finish</td></tr>
       <tr><td>✏️ 🖌️ 🪶</td><td>Pen · Ink brush · Quill</td></tr>
+      <tr><td>🔷</td><td>Shape: place points, click the first point again to close and fill · 30 / 60 / 100 % opacity (see-through darkens like a shadow) · Enter closes, ⌫ removes the last point, Esc cancels</td></tr>
       <tr><td>Hold <kbd>Ctrl</kbd></td><td>Eraser</td></tr>
       <tr><td><kbd>Ctrl</kbd>+<kbd>G</kbd></td><td>Group strokes, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd> ungroups</td></tr>
       <tr><td>Round handle on top</td><td>Rotate, <kbd>Ctrl</kbd> = 15° steps</td></tr>
@@ -574,6 +592,8 @@ const I18N = {
     </table></section>
     <section><h4>Phone &amp; tablet</h4><table>
       <tr><td>☰ top left</td><td>Menu with all functions, switch board, search, live; 🟢 next to it = who is online</td></tr>
+      <tr><td>🖌️ below</td><td>Pen on + pen menu (tool, colour, width or opacity, eraser); the button shows the current tool and colour · long press = pen off</td></tr>
+      <tr><td>⬚ below</td><td>Select mode: drag one finger = rectangle, tap = add/remove, tap empty = deselect all, two fingers = move/zoom · tap ⬚ again to end</td></tr>
       <tr><td>Long-press</td><td>Menu with all functions (on an item: its menu, like right-click)</td></tr>
       <tr><td>Double-tap</td><td>Empty space: new note · item: edit text</td></tr>
       <tr><td>One finger</td><td>Move the board or drag an item</td></tr>
@@ -602,7 +622,7 @@ if (IS_TOUCH) document.body.classList.add('touch');
 const IS_PHONE = IS_TOUCH || (navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
   || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 if (IS_PHONE) document.body.classList.add('touch');
-const BUILD = '2026-12-03q';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
+const BUILD = '2026-12-04a';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
 const MAC_HELP = {
   de: '<tr><td>Trackpad</td><td>Zwei Finger wischen = verschieben · auseinanderziehen = zoomen</td></tr><tr><td><kbd>Ctrl</kbd>+Klick</td><td>Wie Rechtsklick (Menü)</td></tr>',
   en: '<tr><td>Trackpad</td><td>Two-finger swipe = move · pinch = zoom</td></tr><tr><td><kbd>Ctrl</kbd>+click</td><td>Same as right-click (menu)</td></tr>' };
@@ -637,6 +657,7 @@ const PEN = { white:'#ffffff', black:'#111216', red:'#e5484d', orange:'#f08c00',
 const PEN_PICK = Object.entries(PEN).filter(([k]) => k !== 'dark' && k !== 'ink');
 const PENW = { S:2, M:4, L:9 };
 let penMode = false, penColor = null, penWidth = 4, penTool = 'pen';   // penTool: pen | brush | quill
+let selMode = false;   // Handy: Auswahl-Modus (Rechteck mit einem Finger)
 let eraserOn = false, ctrlDown = false;   // Radierer: Knopf oder Strg gedrückt halten
 
 const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
@@ -882,7 +903,11 @@ function render() {
       const svg = el.firstChild, [p, hp] = svg.children;
       svg.setAttribute('viewBox', `0 0 ${it.vw} ${it.vh}`);
       if (p.getAttribute('d') !== it.d) { p.setAttribute('d', it.d); hp.setAttribute('d', it.d); }
-      if (it.tool) {   // Pinsel/Feder = gefüllte Fläche
+      const shape = it.tool === 'shape', op = shape ? (it.op ?? 1) : 1;
+      p.style.fillOpacity = shape ? op : '';
+      hp.classList.toggle('area', shape);                 // Fläche: auch innen anklickbar
+      st.mixBlendMode = shape && op < 1 ? 'multiply' : '';  // durchsichtig = abdunkeln wie ein Schatten
+      if (it.tool) {   // Pinsel/Feder/Fläche = gefüllte Fläche
         p.style.fill = PEN[it.color] || PEN.ink; p.style.stroke = 'none';
         hp.setAttribute('stroke-width', 12);
       } else {
@@ -1234,6 +1259,7 @@ function paintInk(p, hp, it) {
   p.setAttribute('d', it.d || ''); hp.setAttribute('d', it.d || '');
   if (it.tool) { p.style.fill = PEN[it.color] || PEN.ink; p.style.stroke = 'none'; }
   else { p.style.fill = 'none'; p.style.stroke = PEN[it.color] || PEN.ink; p.setAttribute('stroke-width', it.sw); }
+  if (it.tool === 'shape') { p.style.fillOpacity = it.op ?? 1; if ((it.op ?? 1) < 1) p.style.mixBlendMode = 'multiply'; hp.classList.add('area'); }
 }
 function buildPart(parent, q) {
   const g = document.createElementNS(SVGNS, 'g');
@@ -1502,14 +1528,61 @@ function finishStroke(pts, onNote) {
   }
   commit(); render();
 }
+/* ===== Fläche (Vieleck): Punkte setzen, ersten Punkt wieder antippen = schließen und füllen.
+   Deckkraft 30/60/100 %; durchsichtige Flächen "multiplizieren" (dunkeln ab wie ein Schatten). ===== */
+const SHAPE_OP = [0.3, 0.6, 1];
+let shapePts = null, shapeOp = 0.3, shapeHover = null;
+const shapeStart = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+shapeStart.id = 'shapeStart'; $('penLayer').appendChild(shapeStart);
+function shapeNearStart(p, touch) {
+  if (!shapePts || shapePts.length < 3) return false;
+  const s = shapePts[0];
+  return Math.hypot(p.x - s.x, p.y - s.y) * board.view.z < (touch ? 28 : 14);
+}
+function drawShapeTemp() {
+  if (!shapePts) { penTemp.removeAttribute('d'); shapeStart.style.display = 'none'; return; }
+  const pts = shapeHover && !shapeNearStart(shapeHover) ? [...shapePts, shapeHover] : shapePts;
+  penTemp.setAttribute('d', 'M' + pts.map(q => q.x.toFixed(1) + ' ' + q.y.toFixed(1)).join(' L') + (pts.length > 2 ? ' Z' : ''));
+  penTemp.style.fill = PEN[penColor]; penTemp.style.fillOpacity = shapeOp;
+  penTemp.style.stroke = 'var(--accent)'; penTemp.setAttribute('stroke-width', 1.5 / board.view.z);
+  const s = shapePts[0], z = board.view.z, near = shapeHover && shapeNearStart(shapeHover);
+  shapeStart.setAttribute('cx', s.x); shapeStart.setAttribute('cy', s.y); shapeStart.setAttribute('r', (near ? 9 : 6) / z);
+  shapeStart.setAttribute('stroke-width', 2 / z); shapeStart.style.display = '';
+  shapeStart.classList.toggle('near', !!near);
+}
+function addShapePoint(p, touch) {
+  if (shapeNearStart(p, touch)) { finishShape(); return; }
+  (shapePts = shapePts || []).push({ x: p.x, y: p.y });
+  shapeHover = null; drawShapeTemp();
+}
+function cancelShape() { shapePts = null; shapeHover = null; drawShapeTemp(); penTemp.style.fillOpacity = ''; }
+function finishShape() {
+  const pts = shapePts; cancelShape();
+  if (!pts || pts.length < 3) return;
+  const x1 = Math.min(...pts.map(q => q.x)), y1 = Math.min(...pts.map(q => q.y));
+  const w = Math.max(1, Math.max(...pts.map(q => q.x)) - x1), h = Math.max(1, Math.max(...pts.map(q => q.y)) - y1);
+  board.items.push({ id: uid(), type: 'draw', tool: 'shape', x: x1, y: y1, w, h, vw: w, vh: h,
+    color: penColor, sw: penWidth, op: shapeOp,
+    d: 'M' + pts.map(q => (q.x - x1).toFixed(1) + ' ' + (q.y - y1).toFixed(1)).join(' L') + ' Z' });
+  commit(); render();
+}
+viewport.addEventListener('pointermove', e => {   // Gummiband zur Maus
+  if (!penMode || penTool !== 'shape' || !shapePts || e.pointerType === 'touch' || drag) return;
+  shapeHover = toWorld(e.clientX, e.clientY); drawShapeTemp();
+});
+function setOpacity(op) {
+  for (const id of sel) { const it = byId(id); if (it && it.tool === 'shape') it.op = op; }
+  commit(); render();
+}
 function setPen(on) {
+  if (!on) cancelShape();
   penMode = on;
   if (on && !penColor) penColor = document.body.classList.contains('dark') ? 'white' : 'black';   // Startfarbe passend zum Design, danach fest
-  if (on) { if (editing) stopEdit(); sel.clear(); selLink = null; render(); }
+  if (on) { if (editing) stopEdit(); sel.clear(); selLink = null; if (selMode) { selMode = false; setStatus(''); } render(); }
   if (!on) eraserOn = false;
   document.body.classList.toggle('pen', on);
   $('tPen').classList.toggle('on', on);
-  renderPenbar(); updateErase();
+  renderPenbar(); updateErase(); updatePenMini();
 }
 function updateErase() {
   const er = penMode && (eraserOn || ctrlDown);
@@ -1527,13 +1600,16 @@ function eraseAt(cx, cy, d) {
 }
 function renderPenbar() {
   let h = '';
-  for (const [k, ic] of [['pen', '✏️'], ['brush', '🖌️'], ['quill', '🪶']])
+  for (const [k, ic] of [['pen', '✏️'], ['brush', '🖌️'], ['quill', '🪶'], ['shape', '🔷']])
     h += `<button class="tool${k === penTool ? ' on' : ''}" data-tool="${k}" title="${t('tool_' + k)}">${ic}</button>`;
   h += '<span class="sep"></span>';
   for (const [k, v] of PEN_PICK)
     h += `<button class="sw${k === penColor ? ' on' : ''}" data-pen="${k}" style="background:${v}" title="${t('penColorT')}"></button>`;
   h += '<span class="sep"></span>';
-  for (const [k, v] of Object.entries(PENW))
+  if (penTool === 'shape')   // Fläche: Deckkraft statt Strichstärke
+    for (const v of SHAPE_OP)
+      h += `<button class="op${v === shapeOp ? ' on' : ''}" data-op="${v}" title="${t('opT')}">${Math.round(v * 100)}%</button>`;
+  else for (const [k, v] of Object.entries(PENW))
     h += `<button class="${v === penWidth ? 'on' : ''}" data-w="${v}" title="${t('strokeWT')} ${k}"><span class="pw" style="height:${Math.min(v, 8)}px"></span></button>`;
   h += `<span class="sep"></span><button data-erase="1" title="${t('eraserT')}">${t('eraser')}</button>`;
   h += `<span class="sep"></span><button data-done="1">${t('done')}</button>`;
@@ -1542,12 +1618,14 @@ function renderPenbar() {
 $('penbar').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.pen || b.dataset.w || b.dataset.tool) eraserOn = false;
-  if (b.dataset.tool) penTool = b.dataset.tool;   // Farbe/Stärke wählen = wieder zeichnen
+  if (b.dataset.tool) { if (b.dataset.tool !== penTool) cancelShape(); penTool = b.dataset.tool; }   // Farbe/Stärke wählen = wieder zeichnen
   if (b.dataset.pen) penColor = b.dataset.pen;
   if (b.dataset.w) penWidth = +b.dataset.w;
+  if (b.dataset.op) shapeOp = +b.dataset.op;
+  if (shapePts) drawShapeTemp();
   if (b.dataset.erase) eraserOn = !eraserOn;
   if (b.dataset.done) { setPen(false); return; }
-  renderPenbar(); updateErase();
+  renderPenbar(); updateErase(); updatePenMini();
 });
 function toFront() {
   const moving = board.items.filter(i => sel.has(i.id));
@@ -1620,7 +1698,10 @@ function updateCtx() {
     for (const [k, v] of PEN_PICK)
       h += `<button class="sw${items.every(i => i.color === k) ? ' on' : ''}" data-act="pen" data-v="${k}" style="background:${v}" title="${t('strokeColorT')}"></button>`;
     h += '<span class="sep"></span>';
-    for (const [k, v] of Object.entries(PENW))
+    if (items.every(i => i.tool === 'shape'))   // nur Flächen: Deckkraft statt Strichstärke
+      for (const v of SHAPE_OP)
+        h += `<button class="op${items.every(i => (i.op ?? 1) === v) ? ' on' : ''}" data-act="op" data-v="${v}" title="${t('opT')}">${Math.round(v * 100)}%</button>`;
+    else for (const [k, v] of Object.entries(PENW))
       h += `<button class="${items.every(i => i.sw === v) ? 'on' : ''}" data-act="sw" data-v="${v}" title="${t('strokeWT')} ${k}"><span class="pw" style="height:${Math.min(v, 8)}px"></span></button>`;
     h += '<span class="sep"></span>';
     if (items.length >= 2) h += `<button data-act="group" title="${t('groupT')}">${t('group')}</button>`;
@@ -1673,6 +1754,7 @@ ctx.addEventListener('click', e => {
   if (editing && a !== 'color' && a !== 'fs') stopEdit();
   if (a === 'pen') setStroke(v, 0);
   else if (a === 'sw') setStroke(null, +v);
+  else if (a === 'op') setOpacity(+v);
   else if (a === 'color') setColor(v);
   else if (a === 'fs') setFs(+v);
   else if (a === 'tc') setTc(v);
@@ -1785,6 +1867,64 @@ menu.addEventListener('change', e => {   // Board-Auswahl im Kopf des großen Me
 // Handy/Tablet: Menü-Knopf oben links öffnet das große Menü; Live-Anzeige daneben öffnet die Live-Liste
 $('bMenu').onclick = () => openMenu(null, innerWidth / 2, innerHeight / 2, true);
 $('bLiveMini').onclick = () => $('bLive').click();
+
+/* Handy: Stift-Knopf (zeigt Werkzeug + Farbe) öffnet die Stift-Einstellungen als Kachel-Menü */
+const PEN_ICONS = { pen: '✏️', brush: '🖌️', quill: '🪶', shape: '🔷' };
+function updatePenMini() {
+  const b = $('bPenMini'); if (!b) return;
+  b.classList.toggle('on', penMode);
+  b.innerHTML = !penMode ? '🖌️' : eraserOn ? '🧽'
+    : `${PEN_ICONS[penTool] || '✏️'}<span class="pdot" style="background:${PEN[penColor] || penColor}"></span>`;
+  $('bSelMini').classList.toggle('on', selMode);
+}
+function openPenMenu() {
+  const tile = (act, inner, on) => `<button data-m="${act}"${on ? ' class="on"' : ''}>${inner}</button>`;
+  let h = `<div class="mhead"><span>${t('penTitle')}</span><button data-m="close">✕</button></div>`;
+  for (const k of Object.keys(PEN_ICONS))
+    h += tile('pt:' + k, `<span class="mi">${PEN_ICONS[k]}</span><span>${t('pm_' + k)}</span>`, !eraserOn && penTool === k);
+  h += tile('perase', `<span class="mi">🧽</span><span>${t('eraser').replace(/^\S+\s+/, '')}</span>`, eraserOn);
+  for (const [k, v] of PEN_PICK) h += tile('pc:' + k, `<span class="dot" style="background:${v}"></span>`, k === penColor);
+  if (penTool === 'shape')
+    for (const v of SHAPE_OP) h += tile('po:' + v, `<span class="dot" style="background:${PEN[penColor] || penColor};opacity:${v};border-radius:22%"></span><span>${Math.round(v * 100)} %</span>`, v === shapeOp);
+  else for (const [k, v] of Object.entries(PENW))
+    h += tile('pw:' + v, `<span class="pwl" style="height:${Math.max(3, v * 1.6)}px"></span><span>${k}</span>`, v === penWidth);
+  h += tile('undo', `<span class="mi">↶</span><span>${t('menuUndo').replace(/^\S+\s+/, '')}</span>`);
+  h += tile('penoff', `<span class="mi">✕</span><span>${t('penOff')}</span>`);
+  menu.innerHTML = h;
+  menuCtx = { id: null, at: { x: 0, y: 0 }, t0: Date.now() };
+  menu.style.gridAutoRows = ''; menu.style.left = menu.style.top = '';
+  menu.classList.add('big', 'show'); menu.scrollTop = 0;
+}
+function penMenuAct(a) {        // true = war eine Stift-Kachel
+  const [k, v] = a.split(':');
+  if (k === 'pt') { eraserOn = false; if (v !== penTool) cancelShape(); penTool = v; }
+  else if (k === 'pc') { eraserOn = false; penColor = v; }
+  else if (k === 'pw') { eraserOn = false; penWidth = +v; }
+  else if (k === 'po') { eraserOn = false; shapeOp = +v; }
+  else if (k === 'perase') eraserOn = true;
+  else if (k === 'penoff') { setPen(false); return true; }
+  else return false;
+  if (shapePts) drawShapeTemp();
+  renderPenbar(); updateErase(); updatePenMini();
+  return true;
+}
+let penMiniLP = null;
+$('bPenMini').addEventListener('pointerdown', () => { penMiniLP = setTimeout(() => { penMiniLP = 'done'; if (penMode) { setPen(false); navigator.vibrate?.(15); } }, LP_MS); });
+$('bPenMini').addEventListener('pointerup', () => { if (penMiniLP !== 'done') clearTimeout(penMiniLP); });
+$('bPenMini').onclick = () => {
+  if (penMiniLP === 'done') { penMiniLP = null; return; }   // langes Drücken = Stift aus
+  if (!penMode) setPen(true);
+  openPenMenu();
+};
+/* Handy: Auswahl-Modus – ein Finger zieht ein Rechteck, antippen = dazu/weg, zwei Finger = verschieben/zoomen */
+// selMode steht oben bei penMode
+function setSelMode(on) {
+  selMode = on;
+  if (on && penMode) setPen(false);
+  updatePenMini();
+  if (on) { setStatus(t('selModeOn'), true); statusTimer = setTimeout(() => $('status').textContent = '', 3500); } else setStatus('');
+}
+$('bSelMini').onclick = () => setSelMode(!selMode);
 menu.addEventListener('click', e => {
   const btn = e.target.closest('button');
   if (!menuCtx || Date.now() - menuCtx.t0 < 300) return;   // Loslassen nach langem Drücken ist kein Klick
@@ -1792,6 +1932,7 @@ menu.addEventListener('click', e => {
   if (btn.dataset.m === 'close') { closeMenu(); return; }
   const { id, at } = menuCtx, it = id && byId(id), a = btn.dataset.m;
   closeMenu();
+  if (penMenuAct(a)) return;
   if (a === 'link') editLink(id);
   else if (a === 'open') openLink(it && it.url);
   else if (a === 'unlink' && it) { delete it.url; commit(); render(); }
@@ -1811,7 +1952,7 @@ menu.addEventListener('click', e => {
   else if (a === 'edit') startEdit(id);
   else if (a === 'text') { const n = addItem('text', at); startEdit(n.id); }
   else if (a === 'frame') addItem('frame', at);
-  else if (a === 'pen') setPen(true);
+  else if (a === 'pen') { setPen(true); if (IS_PHONE) openPenMenu(); }
   else if (a === 'image') $('imgIn').click();
   else if (a === 'undo') undo();
   else if (a === 'redo') redo();
@@ -1866,6 +2007,9 @@ viewport.addEventListener('pointerdown', e => {
   }
   viewport.setPointerCapture(e.pointerId);
   if (penMode && (eraserOn || ctrlDown || e.ctrlKey || e.metaKey)) { drag = { mode: 'erase', erased: false }; eraseAt(e.clientX, e.clientY, drag); return; }
+  if (penMode && penTool === 'shape') {   // Fläche: Punkt erst beim Loslassen setzen (Ziehen/zwei Finger = kein Punkt)
+    drag = { mode: 'shapept', sx: e.clientX, sy: e.clientY, p, touch: e.pointerType === 'touch' }; return;
+  }
   if (penMode) {
     p.f = e.pointerType === 'pen' && e.pressure > 0 ? 0.15 + 0.85 * e.pressure : 1;
     drag = { mode: 'draw', pts: [p], onNote: !!(t.closest && t.closest('.note')), lt: e.timeStamp };
@@ -1895,24 +2039,25 @@ viewport.addEventListener('pointerdown', e => {
     } else {
       const wasSel = sel.has(id);
       if (e.shiftKey) { wasSel ? sel.delete(id) : sel.add(id); }
+      else if (selMode) { if (!wasSel) sel.add(id); }   // Handy-Auswahl: antippen = dazu (weg beim Loslassen ohne Ziehen)
       else if (!wasSel) sel = new Set([id]);
       const moving = new Set(sel);
       for (const sid of sel) { const s = byId(sid);
         if (s && s.type === 'frame') for (const o of board.items) if (o.type !== 'frame' && insideFrame(o, s)) moving.add(o.id); }
-      drag = { mode: 'move', id, wasSel, shift: e.shiftKey, sx: p.x, sy: p.y, moved: false,
+      drag = { mode: 'move', id, wasSel, shift: e.shiftKey || selMode, selTog: selMode && !e.shiftKey && wasSel, sx: p.x, sy: p.y, moved: false,
         orig: [...moving].map(m => { const o = byId(m); return { it: o, x: o.x, y: o.y }; }) };
     }
     render(); return;
   }
   // leere Fläche → Auswahlrechteck
-  if (!e.shiftKey) sel.clear();
+  if (!e.shiftKey && !selMode) sel.clear();
   selLink = null;
-  if (e.pointerType === 'touch') {                 // Finger auf leerer Fläche → Board verschieben
+  if (e.pointerType === 'touch' && !selMode) {                 // Finger auf leerer Fläche → Board verschieben
     cancelAnimationFrame(viewAnim);
     drag = { mode: 'pan', sx: e.clientX, sy: e.clientY, vx: board.view.x, vy: board.view.y, button: 0 };
     render(); return;
   }
-  drag = { mode: 'box', sx: p.x, sy: p.y, cx0: e.clientX, cy0: e.clientY, base: new Set(sel) };
+  drag = { mode: 'box', sx: p.x, sy: p.y, cx0: e.clientX, cy0: e.clientY, base: new Set(sel), tapClear: selMode };   // Handy-Auswahl: Rechteck kommt dazu, Tippen ins Leere = alles abwählen
   render();
 });
 
@@ -1992,6 +2137,7 @@ function endDrag(e) {
   $('selbox').style.display = 'none';
   if (d.mode === 'erase') { if (d.erased) commit(); }
   else if (d.mode === 'draw') { if (e) finishStroke(d.pts, d.onNote); else drawTemp(null); }
+  else if (d.mode === 'shapept') { if (e && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 10) addShapePoint(d.p, d.touch); }
   else if (d.mode === 'pan') {
     // Rechtsklick ohne Ziehen = Menü, Rechts-Ziehen = Board verschieben
     if (e && d.button === 2 && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 5) openMenu(d.itemId, e.clientX, e.clientY);
@@ -1999,8 +2145,10 @@ function endDrag(e) {
   }
   else if (d.mode === 'move') {
     if (d.moved) commit();
+    else if (d.selTog) { sel.delete(d.id); render(); }
     else if (!d.shift && d.wasSel && sel.size > 1) { sel = new Set([d.id]); render(); }
-  } else if (d.mode === 'resize') commit();
+  } else if (d.mode === 'box') { if (d.tapClear && e && Math.hypot(e.clientX - d.cx0, e.clientY - d.cy0) < 10) { sel.clear(); render(); } }
+  else if (d.mode === 'resize') commit();
   else if (d.mode === 'rotate') { commit(); setStatus(''); }
   else if (d.mode === 'link') {
     hitEl?.classList.remove('hit'); hitEl = null;
@@ -2130,6 +2278,7 @@ viewport.addEventListener('dblclick', e => {
     return;
   }
   if (e.target.closest('.linkhit') || (under && under.closest && under.closest('.linkhit'))) return;
+  if (selMode) return;                               // Handy-Auswahl: Doppeltippen ins Leere macht keine Notiz
   const n = addItem('note', toWorld(e.clientX, e.clientY));
   startEdit(n.id);
 });
@@ -2179,6 +2328,13 @@ window.addEventListener('keydown', e => {
     else if (kl === 'p') { e.preventDefault(); printBoard(); }
     // Strg+C / Strg+V laufen über die copy/paste-Ereignisse (damit Screenshots ankommen)
     else if (kl === 'f') { e.preventDefault(); $('search').focus(); }
+    return;
+  }
+  if (penMode && shapePts && (k === 'Enter' || k === 'Escape' || k === 'Backspace')) {   // Fläche in Arbeit
+    e.preventDefault();
+    if (k === 'Enter') finishShape();
+    else if (k === 'Escape') cancelShape();
+    else { shapePts.pop(); if (!shapePts.length) cancelShape(); else drawShapeTemp(); }
     return;
   }
   if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); deleteSelection(); }
