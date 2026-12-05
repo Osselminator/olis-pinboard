@@ -97,6 +97,20 @@
   #ctx.show { display:flex; }
   .sw { width:22px; height:22px; border-radius:50%; border:2px solid rgba(0,0,0,.12); padding:0; margin:0 2px; }
   .sw.on { border-color:var(--accent); box-shadow:0 0 0 2px #fff inset; }
+  .pgrid { display:flex; align-items:center; gap:3px; margin:0 4px; }
+  .pgrid .sw { width:20px; height:20px; margin:0; border-radius:50%; flex:none; }
+  .pgrid .parrow { min-width:0; width:22px; height:22px; padding:0; font-size:15px; font-weight:700; border-radius:50%; flex:none; }
+  body.touch #ctx .pgrid .sw, body.touch #penbar .pgrid .sw, body.touch #ctx .pgrid .parrow, body.touch #penbar .pgrid .parrow { min-width:0; min-height:0; width:clamp(22px, 6vmin, 32px); height:clamp(22px, 6vmin, 32px); }
+  #menu.big .pgrid { grid-column:1 / -1; justify-self:center; gap:min(1.2vw, 8px); padding:8px 0; }
+  #menu.big .pgrid .sw, #menu.big .pgrid .parrow { width:min(8.4vw, 48px); height:min(8.4vw, 48px); border-radius:50%; padding:0; min-height:0; }
+  #menu.big .pgrid .parrow { font-size:min(4.5vw, 22px); }
+  #menu.big .pgrid .sw.on { border-width:3px; }
+  #palPop { position:fixed; z-index:60; display:grid; grid-auto-flow:column; grid-template-rows:repeat(3, 22px); grid-auto-columns:22px; gap:5px; padding:10px;
+    background:var(--ui); border-radius:14px; box-shadow:0 8px 28px rgba(0,0,0,.28); animation:palUp .14s ease-out; }
+  #palPop .sw { width:22px; height:22px; margin:0; border-radius:50%; }
+  #palPop.big { grid-template-rows:repeat(3, min(8.6vw, 44px)); grid-auto-columns:min(8.6vw, 44px); gap:min(1.6vw, 8px); }
+  #palPop.big .sw { width:100%; height:100%; }
+  @keyframes palUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
   .content [data-b="1"] { font-weight:800; }
   .content [data-b="0"] { font-weight:400; }
   .content [data-c="red"] { color:#e03131; } .content [data-c="blue"] { color:#1c7ed6; }
@@ -445,7 +459,7 @@ const I18N = {
     colorT:'Farbe', fsT:'Schriftgröße', tcT:'Schriftfarbe', boldT:'Fett (Strg+B)', tc_auto:'Standard', tc_red:'Rot', tc_blue:'Blau', tc_green:'Grün', tc_purple:'Lila', grid:'▦ Raster', gridT:'Im Raster anordnen', bycolor:'🎨 Nach Farbe', bycolorT:'Nach Farben in Spalten sortieren',
     wrap:'▭ Rahmen drum', wrapT:'Rahmen um die Auswahl legen', front:'⬆ Vorne', frontT:'Nach vorne holen', dupT:'Duplizieren (Strg+D)',
     delSel:'🗑 Löschen', delSelT:'Löschen (Entf)', link:'Verbindung', strokeColorT:'Strichfarbe', strokeWT:'Strichstärke',
-    penTitle:'✏️ Stift', tool_pen:'Stift – gleichmäßiger Strich', tool_brush:'Tuschepinsel – langsam = dick, schnell = dünn, spitze Enden', tool_quill:'Feder – dick oder dünn je nach Zugrichtung', penColorT:'Stiftfarbe', eraser:'🧽 Radierer', eraserT:'Radierer – oder Strg gedrückt halten', done:'Fertig (Esc)',
+    penTitle:'✏️ Stift', tool_pen:'Stift – gleichmäßiger Strich', tool_brush:'Tuschepinsel – langsam = dick, schnell = dünn, spitze Enden', tool_quill:'Feder – dick oder dünn je nach Zugrichtung', penColorT:'Stiftfarbe', moreColorsT:'Mehr Farbtöne', eraser:'🧽 Radierer', eraserT:'Radierer – oder Strg gedrückt halten', done:'Fertig (Esc)',
     dlgNew:'Name des neuen Boards', dlgRename:'Board umbenennen', dlgDel:'Board „{name}“ wirklich löschen?',
     dlgDelSub:'Das kann nicht rückgängig gemacht werden. Tipp: vorher exportieren.',
     ok:'OK', cancel:'Abbrechen', create:'Anlegen', save:'Speichern', delete:'Löschen',
@@ -556,7 +570,7 @@ const I18N = {
     colorT:'Colour', fsT:'Font size', tcT:'Text colour', boldT:'Bold (Ctrl+B)', tc_auto:'Default', tc_red:'Red', tc_blue:'Blue', tc_green:'Green', tc_purple:'Purple', grid:'▦ Grid', gridT:'Arrange in a grid', bycolor:'🎨 By colour', bycolorT:'Sort into columns by colour',
     wrap:'▭ Wrap in frame', wrapT:'Put a frame around the selection', front:'⬆ Front', frontT:'Bring to front', dupT:'Duplicate (Ctrl+D)',
     delSel:'🗑 Delete', delSelT:'Delete (Del)', link:'Connection', strokeColorT:'Stroke colour', strokeWT:'Stroke width',
-    penTitle:'✏️ Pen', tool_pen:'Pen – even line', tool_brush:'Ink brush – slow = thick, fast = thin, tapered ends', tool_quill:'Quill – thick or thin depending on direction', penColorT:'Pen colour', eraser:'🧽 Eraser', eraserT:'Eraser – or hold Ctrl', done:'Done (Esc)',
+    penTitle:'✏️ Pen', tool_pen:'Pen – even line', tool_brush:'Ink brush – slow = thick, fast = thin, tapered ends', tool_quill:'Quill – thick or thin depending on direction', penColorT:'Pen colour', moreColorsT:'More shades', eraser:'🧽 Eraser', eraserT:'Eraser – or hold Ctrl', done:'Done (Esc)',
     dlgNew:'Name of the new board', dlgRename:'Rename board', dlgDel:'Really delete board “{name}”?',
     dlgDelSub:'This cannot be undone. Tip: export it first.',
     ok:'OK', cancel:'Cancel', create:'Create', save:'Save', delete:'Delete',
@@ -648,7 +662,7 @@ if (IS_TOUCH) document.body.classList.add('touch');
 const IS_PHONE = IS_TOUCH || (navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
   || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 if (IS_PHONE) document.body.classList.add('touch');
-const BUILD = '2026-12-05d';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
+const BUILD = '2026-12-05e';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
 const MAC_HELP = {
   de: '<tr><td>Trackpad</td><td>Zwei Finger wischen = verschieben · auseinanderziehen = zoomen</td></tr><tr><td><kbd>Ctrl</kbd>+Klick</td><td>Wie Rechtsklick (Menü)</td></tr>',
   en: '<tr><td>Trackpad</td><td>Two-finger swipe = move · pinch = zoom</td></tr><tr><td><kbd>Ctrl</kbd>+click</td><td>Same as right-click (menu)</td></tr>' };
@@ -679,8 +693,65 @@ const DEF = {
   frame: { w:660, h:440, color:'gray',   fs:16, text:'Neuer Bereich' },
 };
 // Feste Farben, unabhängig von Hell/Dunkel. "ink" (folgt dem Design) und "dark" nur noch für alte Striche.
-const PEN = { white:'#ffffff', black:'#111216', red:'#e5484d', orange:'#f08c00', green:'#2f9e44', blue:'#3b6cff', purple:'#8e4ec6', ink:'var(--txt)', dark:'#2b2d36' };
-const PEN_PICK = Object.entries(PEN).filter(([k]) => k !== 'dark' && k !== 'ink');
+// Farbfamilien je [dunkel, mittel, hell]; die alten Namen (white, black, red …) bleiben gültig, alte Striche behalten ihren Namen.
+const PEN_FAM = [
+  [['black','#0b0a0c'], ['black2','#252525'], ['black3','#737373']],
+  [['white1','#d6c4ae'], ['white2','#f1e3c8'], ['white','#ffffff']],
+  [['red1','#722d2d'], ['red','#d92b04'], ['red3','#ff6b63']],
+  [['orange1','#e0662e'], ['orange','#ffab4a'], ['orange3','#ffd9a8']],
+  [['yellow1','#e6b400'], ['yellow','#ffd700'], ['yellow3','#f4f39b']],
+  [['green1','#1d5e1a'], ['green','#42a332'], ['green3','#96dc89']],
+  [['cyan1','#0e5a55'], ['cyan','#2fb3a6'], ['cyan3','#a6efe4']],
+  [['blue1','#1f4f8d'], ['blue','#2b82c6'], ['blue3','#a9d4f5']],
+  [['purple1','#5e2585'], ['purple','#9b1fd8'], ['purple3','#df9bf2']],
+];
+const PEN = { ...Object.fromEntries(PEN_FAM.flat()), ink:'var(--txt)', dark:'#2b2d36' };
+// Farbleiste: eine Hauptreihe (je Familie die mittlere bzw. gewählte Stufe) + Pfeil ▴ → Aufklapp-Feld mit allen 3 Stufen
+function penGrid(attr, isOn, title) {
+  let h = '<span class="pgrid">';
+  PEN_FAM.forEach((fam, i) => {
+    const [k, v] = fam.find(([k]) => isOn(k)) || fam[1];
+    h += `<button class="sw${isOn(k) ? ' on' : ''}" ${attr}="${k}" data-fam="${i}" style="background:${v}" title="${title}"></button>`;
+  });
+  return h + `<button class="parrow" data-pal="1" title="${t('moreColorsT')}">▴</button></span>`;
+}
+let palHost = null, palIsOn = null;
+function closePal() { $('palPop')?.remove(); palHost = null; }
+function openPal(arrow) {
+  closePal();
+  const host = arrow.closest('#penbar, #ctx, #menu'); if (!host) return;
+  const cur = [...arrow.parentNode.querySelectorAll('.sw.on')].map(b => b.dataset.pen || b.dataset.v || (b.dataset.m || '').slice(3));
+  palHost = host;
+  const pop = document.createElement('div'); pop.id = 'palPop';
+  if (document.body.classList.contains('touch')) pop.classList.add('big');
+  let h = '';
+  PEN_FAM.forEach((fam, i) => { for (const [k, v] of [...fam].reverse())
+    h += `<button class="sw${cur.includes(k) ? ' on' : ''}" data-k="${k}" data-fam="${i}" style="background:${v}"></button>`; });
+  pop.innerHTML = h;
+  document.body.appendChild(pop);
+  const r = arrow.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+  const x = Math.max(6, Math.min(innerWidth - pr.width - 6, r.left + r.width / 2 - pr.width / 2));
+  pop.style.left = x + 'px';
+  pop.style.top = Math.max(6, r.top - pr.height - 10) + 'px';
+  pop.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); });
+  pop.addEventListener('click', e => {
+    e.stopPropagation();
+    const b = e.target.closest('button'); if (!b) return;
+    const main = palHost && palHost.querySelector(`.pgrid [data-fam="${b.dataset.fam}"]`);
+    closePal();
+    if (!main) return;
+    if (main.dataset.pen) main.dataset.pen = b.dataset.k;
+    else if (main.dataset.m) main.dataset.m = 'pc:' + b.dataset.k;
+    else main.dataset.v = b.dataset.k;
+    main.click();
+  });
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest?.('[data-pal]');
+  if (a) { e.stopPropagation(); e.preventDefault(); $('palPop') ? closePal() : openPal(a); }
+}, true);
+document.addEventListener('pointerdown', e => { if ($('palPop') && !e.target.closest('#palPop, [data-pal]')) closePal(); }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('palPop')) { e.stopPropagation(); closePal(); } }, true);
 const PENW = { S:2, M:4, L:9 };
 let penMode = false, penColor = null, penWidth = 4, penTool = 'pen';   // penTool: pen | brush | quill
 let selMode = false;   // Handy: Auswahl-Modus (Rechteck mit einem Finger)
@@ -1700,8 +1771,7 @@ function renderPenbar() {
   for (const [k, ic] of [['pen', '✏️'], ['brush', '🖌️'], ['quill', '🪶'], ['shape', '🔷'], ['cut', '✂️']])
     h += `<button class="tool${k === penTool ? ' on' : ''}" data-tool="${k}" title="${t('tool_' + k)}">${ic}</button>`;
   h += '<span class="sep"></span>';
-  for (const [k, v] of PEN_PICK)
-    h += `<button class="sw${k === penColor ? ' on' : ''}" data-pen="${k}" style="background:${v}" title="${t('penColorT')}"></button>`;
+  h += penGrid('data-pen', k => k === penColor, t('penColorT'));
   h += '<span class="sep"></span>';
   if (penTool === 'shape')   // Fläche: Deckkraft statt Strichstärke
     for (const v of SHAPE_OP)
@@ -1819,8 +1889,7 @@ function updateCtx() {
   if (!items.length && !selLink) { ctx.classList.remove('show'); return; }
   let h = '';
   if (items.length && items.every(i => i.type === 'draw')) {
-    for (const [k, v] of PEN_PICK)
-      h += `<button class="sw${items.every(i => i.color === k) ? ' on' : ''}" data-act="pen" data-v="${k}" style="background:${v}" title="${t('strokeColorT')}"></button>`;
+    h += penGrid('data-act="pen" data-v', k => items.every(i => i.color === k), t('strokeColorT'));
     h += '<span class="sep"></span>';
     if (items.every(i => i.tool === 'shape'))   // nur Flächen: Deckkraft statt Strichstärke
       for (const v of SHAPE_OP)
@@ -2012,7 +2081,7 @@ function openPenMenu() {
   for (const k of Object.keys(PEN_ICONS))
     h += tile('pt:' + k, `<span class="mi">${PEN_ICONS[k]}</span><span>${t('pm_' + k)}</span>`, !eraserOn && penTool === k);
   h += tile('perase', `<span class="mi">🧽</span><span>${t('eraser').replace(/^\S+\s+/, '')}</span>`, eraserOn);
-  for (const [k, v] of PEN_PICK) h += tile('pc:' + k, `<span class="dot" style="background:${v}"></span>`, k === penColor);
+  h += penGrid('data-m', k => k === penColor, t('penColorT')).replace(/data-m="/g, 'data-m="pc:');
   if (penTool === 'shape')
     for (const v of SHAPE_OP) h += tile('po:' + v, `<span class="dot" style="background:${PEN[penColor] || penColor};opacity:${v};border-radius:22%"></span><span>${Math.round(v * 100)} %</span>`, v === shapeOp);
   else if (penTool !== 'cut') for (const [k, v] of Object.entries(PENW))
@@ -2101,7 +2170,7 @@ menu.addEventListener('click', e => {
   else if (a === 'live') $('bLive').click();
   else if (a === 'help') $('help').classList.add('show');
 });
-window.addEventListener('pointerdown', e => { if (!menu.contains(e.target)) closeMenu(); }, true);
+window.addEventListener('pointerdown', e => { if (!menu.contains(e.target) && !e.target.closest?.('#palPop')) closeMenu(); }, true);
 window.addEventListener('blur', closeMenu);
 
 /* ================= Maus ================= */
