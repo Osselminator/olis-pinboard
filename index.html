@@ -109,6 +109,14 @@
   #palPop.big { grid-template-rows:repeat(3, min(11vw, 50px)); grid-auto-columns:min(11vw, 50px); gap:min(1.6vw, 8px); }
   #palPop.big .sw { width:100%; height:100%; }
   @keyframes palUp { from { opacity:0; transform:scaleY(.3) translateY(10px); } to { opacity:1; transform:none; } }
+  .fold { display:flex; align-items:center; }
+  .fold > button:not(.on) { display:none; }
+  .fold:not(:has(> .on)) > button:first-child { display:inline-block; }
+  .fold > button { position:relative; }
+  .fold > button::after { content:''; position:absolute; right:3px; bottom:3px; border:3px solid transparent; border-right-color:currentColor; border-bottom-color:currentColor; opacity:.45; }   /* Ecke = lässt sich aufklappen */
+  #palPop.flist { display:flex; flex-direction:column; gap:2px; padding:4px; }
+  #palPop.flist .op { font-size:12px; font-weight:600; min-width:40px; }
+  #palPop.big.flist button { font-size:clamp(18px, 4.8vmin, 32px); min-height:clamp(42px, 11vmin, 72px); min-width:clamp(42px, 11vmin, 72px); }
   .content [data-b="1"] { font-weight:800; }
   .content [data-b="0"] { font-weight:400; }
   .tcbtn { font-weight:800; font-size:15px; min-width:26px; text-decoration:underline; text-decoration-thickness:3px; text-underline-offset:2px; }
@@ -658,7 +666,7 @@ if (IS_TOUCH) document.body.classList.add('touch');
 const IS_PHONE = IS_TOUCH || (navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
   || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 if (IS_PHONE) document.body.classList.add('touch');
-const BUILD = '2026-12-05f';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
+const BUILD = '2026-12-05h';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
 const MAC_HELP = {
   de: '<tr><td>Trackpad</td><td>Zwei Finger wischen = verschieben · auseinanderziehen = zoomen</td></tr><tr><td><kbd>Ctrl</kbd>+Klick</td><td>Wie Rechtsklick (Menü)</td></tr>',
   en: '<tr><td>Trackpad</td><td>Two-finger swipe = move · pinch = zoom</td></tr><tr><td><kbd>Ctrl</kbd>+click</td><td>Same as right-click (menu)</td></tr>' };
@@ -715,50 +723,67 @@ function penGrid(attr, isOn, title) {
 let palMain = null, palHold = null, palEatClick = false;
 function closePal() { $('palPop')?.remove(); palMain = null; }
 function swKey(b) { return b.dataset.pen || b.dataset.v || (b.dataset.m || '').slice(3); }
+// Aufklapp-Feld über einem Knopf: Farbkreis → seine 3 Stufen; Knopf einer .fold-Gruppe (Werkzeug, Strichstärke) → alle Knöpfe der Gruppe
 function openPal(main) {
   closePal();
   palMain = main;
-  const fam = PEN_FAM[+main.dataset.fam], cur = swKey(main), on = main.classList.contains('on');
   const pop = document.createElement('div'); pop.id = 'palPop';
   if (document.body.classList.contains('touch')) pop.classList.add('big');
-  pop.innerHTML = [...fam].reverse().map(([k, v]) => `<button class="sw${on && k === cur ? ' on' : ''}" data-k="${k}" style="background:${v}"></button>`).join('');
+  const grp = main.closest('.fold');
+  if (grp) {
+    pop.classList.add('flist');
+    [...grp.children].forEach((b, i) => { const c = b.cloneNode(true); c.dataset.i = i; pop.appendChild(c); });
+  } else {
+    const fam = PEN_FAM[+main.dataset.fam], cur = swKey(main), on = main.classList.contains('on');
+    pop.innerHTML = [...fam].reverse().map(([k, v]) => `<button class="sw${on && k === cur ? ' on' : ''}" data-k="${k}" style="background:${v}"></button>`).join('');
+  }
   document.body.appendChild(pop);
   const r = main.getBoundingClientRect(), pr = { width: pop.offsetWidth, height: pop.offsetHeight };   // offset*: ohne die Aufklapp-Animation gemessen
   pop.style.left = Math.max(6, Math.min(innerWidth - pr.width - 6, r.left + r.width / 2 - pr.width / 2)) + 'px';
   pop.style.top = Math.max(6, r.top - pr.height - 8) + 'px';
   pop.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); });
-  pop.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'); if (b) pickPal(b.dataset.k); });
+  pop.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'); if (b) pickPal(b); });
 }
-function pickPal(k) {          // gewählte Stufe über den Knopf der Hauptreihe auslösen → gleiche Wirkung wie ein normaler Klick
-  const main = palMain; closePal();
+let foldPass = false;
+function pickPal(b) {          // Wahl über den Original-Knopf auslösen → gleiche Wirkung wie ein normaler Klick
+  const main = palMain; closePal(); palEatClick = false;
   if (!main || !main.isConnected) return;
+  if (b.dataset.i !== undefined) {
+    const orig = main.closest('.fold')?.children[+b.dataset.i]; if (!orig) return;
+    foldPass = true; try { orig.click(); } finally { foldPass = false; } return;
+  }
+  const k = b.dataset.k;
   if (main.dataset.pen) main.dataset.pen = k;
   else if (main.dataset.m) main.dataset.m = 'pc:' + k;
   else main.dataset.v = k;
   main.click();
 }
+const PAL_SRC = '.pgrid .sw, .fold > button';
 document.addEventListener('pointerdown', e => {
-  if ($('palPop') && !e.target.closest('#palPop')) closePal();
-  const b = e.target.closest?.('.pgrid .sw'); if (!b) return;
+  if ($('palPop') && !e.target.closest('#palPop')) { const same = palMain && e.target.closest('button') === palMain; closePal(); if (same && palMain === null) { palEatClick = true; return; } }
+  const b = e.target.closest?.(PAL_SRC); if (!b) return;
   clearTimeout(palHold?.tm);
   palHold = { b, x: e.clientX, y: e.clientY, tm: setTimeout(() => { palHold.open = true; palEatClick = true; openPal(b); }, 380) };
 }, true);
 document.addEventListener('pointermove', e => {
   if (palHold && !palHold.open && Math.hypot(e.clientX - palHold.x, e.clientY - palHold.y) > 12) { clearTimeout(palHold.tm); palHold = null; }
 }, true);
-document.addEventListener('pointerup', e => {       // gedrückt halten, auf eine Stufe ziehen und loslassen = wählen
+document.addEventListener('pointerup', e => {       // gedrückt halten, auf einen Eintrag ziehen und loslassen = wählen
   if (!palHold) return;
   clearTimeout(palHold.tm);
-  if (palHold.open) { const s = document.elementFromPoint(e.clientX, e.clientY)?.closest('#palPop .sw'); if (s) { e.preventDefault(); pickPal(s.dataset.k); } }
+  if (palHold.open) { const s = document.elementFromPoint(e.clientX, e.clientY)?.closest('#palPop button'); if (s) { e.preventDefault(); pickPal(s); } }
   palHold = null;
 }, true);
 document.addEventListener('pointercancel', () => { if (palHold) { clearTimeout(palHold.tm); palHold = null; } }, true);
-document.addEventListener('click', e => {           // der Klick nach dem langen Drücken zählt nicht
-  if (palEatClick) { palEatClick = false; if (e.target.closest?.('.pgrid .sw, #palPop')) { e.stopPropagation(); e.preventDefault(); } }
+document.addEventListener('click', e => {
+  if (foldPass) return;
+  if (palEatClick) { palEatClick = false; if (e.target.closest?.(PAL_SRC + ', #palPop')) { e.stopPropagation(); e.preventDefault(); return; } }   // Klick nach langem Drücken zählt nicht
+  const f = !foldPass && e.target.closest?.('.fold > button');      // kurzer Klick auf eine eingeklappte Gruppe = aufklappen
+  if (f) { e.stopPropagation(); e.preventDefault(); openPal(f); }
 }, true);
-document.addEventListener('contextmenu', e => { if (e.target.closest?.('.pgrid .sw, #palPop')) e.preventDefault(); }, true);
+document.addEventListener('contextmenu', e => { if (e.target.closest?.(PAL_SRC + ', #palPop')) e.preventDefault(); }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('palPop')) { e.stopPropagation(); closePal(); } }, true);
-const PENW = { S:2, M:4, L:9 };
+const PENW = { XS:1, S:2, M:4, L:9 };
 let penMode = false, penColor = null, penWidth = 4, penTool = 'pen';   // penTool: pen | brush | quill
 let selMode = false;   // Handy: Auswahl-Modus (Rechteck mit einem Finger)
 let eraserOn = false, ctrlDown = false;   // Radierer: Knopf oder Strg gedrückt halten
@@ -1773,17 +1798,18 @@ function eraseAt(cx, cy, d) {
   d.erased = true; render();
 }
 function renderPenbar() {
-  let h = '';
+  let h = '<span class="fold">';    // eingeklappt: nur das aktuelle Werkzeug, Klick/langes Drücken klappt die anderen auf
   for (const [k, ic] of [['pen', '✏️'], ['brush', '🖌️'], ['quill', '🪶'], ['shape', '🔷'], ['cut', '✂️']])
     h += `<button class="tool${k === penTool ? ' on' : ''}" data-tool="${k}" title="${t('tool_' + k)}">${ic}</button>`;
-  h += '<span class="sep"></span>';
+  h += '</span><span class="sep"></span>';
   h += penGrid('data-pen', k => k === penColor, t('penColorT'));
-  h += '<span class="sep"></span>';
+  h += '<span class="sep"></span><span class="fold">';
   if (penTool === 'shape')   // Fläche: Deckkraft statt Strichstärke
     for (const v of SHAPE_OP)
       h += `<button class="op${v === shapeOp ? ' on' : ''}" data-op="${v}" title="${t('opT')}">${Math.round(v * 100)}%</button>`;
   else if (penTool !== 'cut') for (const [k, v] of Object.entries(PENW))
     h += `<button class="${v === penWidth ? 'on' : ''}" data-w="${v}" title="${t('strokeWT')} ${k}"><span class="pw" style="height:${Math.min(v, 8)}px"></span></button>`;
+  h += '</span>';
   h += `<span class="sep"></span><button data-erase="1" title="${t('eraserT')}">${t('eraser')}</button>`;
   h += `<span class="sep"></span><button data-done="1">${t('done')}</button>`;
   $('penbar').innerHTML = h;
@@ -1897,11 +1923,13 @@ function updateCtx() {
   if (items.length && items.every(i => i.type === 'draw')) {
     h += penGrid('data-act="pen" data-v', k => items.every(i => i.color === k), t('strokeColorT'));
     h += '<span class="sep"></span>';
+    h += '<span class="fold">';
     if (items.every(i => i.tool === 'shape'))   // nur Flächen: Deckkraft statt Strichstärke
       for (const v of SHAPE_OP)
         h += `<button class="op${items.every(i => (i.op ?? 1) === v) ? ' on' : ''}" data-act="op" data-v="${v}" title="${t('opT')}">${Math.round(v * 100)}%</button>`;
     else for (const [k, v] of Object.entries(PENW))
       h += `<button class="${items.every(i => i.sw === v) ? 'on' : ''}" data-act="sw" data-v="${v}" title="${t('strokeWT')} ${k}"><span class="pw" style="height:${Math.min(v, 8)}px"></span></button>`;
+    h += '</span>';
     h += '<span class="sep"></span>';
     if (items.length >= 2) h += `<button data-act="group" title="${t('groupT')}">${t('group')}</button>`;
     if (items.some(i => i.parts)) h += `<button data-act="ungroup" title="${t('ungroupT')}">${t('ungroup')}</button>`;
@@ -2089,7 +2117,7 @@ function openPenMenu() {
   if (penTool === 'shape')
     for (const v of SHAPE_OP) h += tile('po:' + v, `<span class="dot" style="background:${PEN[penColor] || penColor};opacity:${v};border-radius:22%"></span><span>${Math.round(v * 100)} %</span>`, v === shapeOp);
   else if (penTool !== 'cut') for (const [k, v] of Object.entries(PENW))
-    h += tile('pw:' + v, `<span class="pwl" style="height:${Math.max(3, v * 1.6)}px"></span><span>${k}</span>`, v === penWidth);
+    h += tile('pw:' + v, `<span class="pwl" style="height:${Math.max(1.5, v * 1.6)}px"></span><span>${k}</span>`, v === penWidth);
   h += tile('undo', `<span class="mi">↶</span><span>${t('menuUndo').replace(/^\S+\s+/, '')}</span>`);
   h += tile('penoff', `<span class="mi">✕</span><span>${t('penOff')}</span>`);
   menu.innerHTML = h;
