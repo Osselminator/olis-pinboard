@@ -131,6 +131,11 @@
   #updBar.show { display:flex; }
   body:not(.touch) #updBar { top:64px; }   /* PC: unter der Leiste */
   #updBar button { background:#fff; color:var(--accent); border:0; border-radius:8px; padding:5px 12px; font:inherit; font-weight:700; cursor:pointer; }
+  #offBar { position:fixed; bottom:max(14px, env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); z-index:61; display:none;
+    background:#b42318; color:#fff; padding:9px 16px; border-radius:12px; box-shadow:0 6px 22px rgba(0,0,0,.25); font-size:13px; font-weight:600; max-width:calc(100vw - 24px); text-align:center; }
+  body.liveoff #offBar { display:block; }
+  body.liveoff #ctx, body.liveoff #penbar { display:none !important; }
+  body.liveoff .item, body.liveoff .draw { pointer-events:none; }
   #hint { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none;
     color:#9a9ba3; font-size:18px; text-align:center; line-height:1.7; z-index:1; }
   #help { position:fixed; right:14px; top:64px; width:min(760px, calc(100vw - 28px)); max-height:calc(100vh - 80px);
@@ -414,13 +419,14 @@
 <div id="fab"><div class="row"><button id="bMenu" data-t="menuTitle">☰</button><button id="bLiveMini"></button></div><button id="bPenMini" data-t="penTitle">🖌️</button><button id="bSelMini" data-t="selModeT">⬚</button></div>
 <div id="status"></div>
 <div id="updBar"><span id="updTxt"></span><button id="updGo"></button></div>
+<div id="offBar"></div>
 <input type="file" id="fileIn" accept=".json,.txt,application/json,text/plain" style="display:none">
 <input type="file" id="imgIn" accept="image/*" multiple style="display:none">
 
 <div id="dlgBack"><div id="dlg">
   <div id="dlgMsg"></div><div id="dlgSub"></div>
   <input id="dlgIn" type="text" spellcheck="false">
-  <div class="dlgBtns"><button id="dlgAlt2"></button><button id="dlgAlt"></button><button id="dlgCancel"></button><button id="dlgOk"></button></div>
+  <div class="dlgBtns"><button id="dlgAlt"></button><button id="dlgCancel"></button><button id="dlgOk"></button></div>
 </div></div>
 
 <div id="help"></div>
@@ -453,15 +459,18 @@ const I18N = {
     dlgLivePw:'Passwort für „{name}“', dlgLivePwSub:'Damit wird alles schon im Browser verschlüsselt. Ohne Passwort kann niemand das Board lesen, auch Google nicht. Gut merken: Es lässt sich nicht zurücksetzen.',
     liveGo:'Verbinden', liveConnecting:'Verbinde …', liveJoined:'Live-Board „{name}“ verbunden',
     liveShared:'„{name}“ ist jetzt live – schick Link und Passwort an die anderen',
-    claudeBtn:'🤖 Claude', claudeQ:'Claude an „{name}“ mitarbeiten lassen?', claudeSub:'Du bekommst einen Claude-Schlüssel nur für dieses Board. Den fügst du im Chat mit Claude ein. Er öffnet nur dieses eine Board – nicht dein Passwort und nicht deine anderen Boards. Wer den Schlüssel hat, kann das Board öffnen, gib ihn also nur Claude. Zurücknehmen geht jederzeit: 🤖 Claude → Nicht mehr teilen.', claudeOk:'Mit Claude teilen',
-    claudeOn:'„{name}“ ist mit Claude geteilt 🤖', claudeOnSub:'Claude-Schlüssel (in den Chat mit Claude kopieren):', claudeCopy:'Schlüssel kopieren', claudeStop:'Nicht mehr teilen',
-    claudeStopQ:'„{name}“ nicht mehr mit Claude teilen?', claudeStopSub:'Das Board zieht an eine neue, geheime Adresse und bekommt einen neuen Schlüssel – der alte Claude-Schlüssel öffnet dann nichts mehr. Das Passwort bleibt gleich, der Link ändert sich. Deine anderen Geräte und alle anderen auf dem Board geben das Passwort einmal neu ein.',
-    claudePw:'Passwort von „{name}“ zur Bestätigung', claudeCopied:'Claude-Schlüssel kopiert – im Chat mit Claude einfügen', claudeStopped:'Claude kann „{name}“ nicht mehr öffnen – neuer Link gilt ab jetzt',
-    claudeOffline:'Gerade offline – bitte nochmal, wenn 🟢 leuchtet', claudeOldLink:'Erst auf den neuen Link umstellen (📡 Live), dann geht das', claudeTag:'🤖 Claude arbeitet mit (Schlüssel geteilt)',
-    relockQ:'„{name}“ hat einen neuen Schlüssel', relockSub:'Gib das Passwort des Boards einmal neu ein, um weiterzumachen.',
-    liveInfo:'Live-Board „{name}“ · {n} online', copyLink:'Link kopieren', liveLeave:'Live beenden',
-    liveLeaveQ:'Live-Verbindung für dieses Board beenden?', liveLeaveSub:'Das Board bleibt bei dir als normale Kopie. Die anderen arbeiten online weiter.',
-    liveLeft:'Live beendet, das Board ist jetzt nur noch lokal', linkCopied:'Link kopiert. Das Passwort bitte getrennt schicken.',
+    liveInfo:'Live-Board „{name}“ · {n} online', copyLink:'Link kopieren', liveLeave:'Mehr …',
+    moreQ:'„{name}“ – was möchtest du tun?', moreSub:'Mit Backup ersetzen: Der Stand aus einer Backup-Datei gilt sofort für alle. Link und Passwort bleiben gleich.\nBoard verlassen: Es verschwindet aus deiner Liste – auf Wunsch auch online für alle.',
+    replaceBtn:'Mit Backup ersetzen', leaveBtn:'Board verlassen',
+    leaveQ:'Board „{name}“ verlassen?', leaveSub:'Nur aus meiner Liste: Die anderen arbeiten weiter, über den Link kannst du jederzeit wieder beitreten.\nOnline löschen: Das Board ist für alle weg.',
+    leaveList:'Nur aus meiner Liste', leaveDelete:'Online löschen',
+    delOnlineQ:'„{name}“ wirklich für alle löschen?', delOnlineSub:'Das Board verschwindet online. Wer es gerade offen hat, bekommt einen Hinweis und kann eine lokale Kopie behalten. Zurück geht es nur über ein Backup.', delOnlineOk:'Für alle löschen',
+    backupFirstQ:'Vorher ein Backup speichern?', backupFirstSub:'Eine Datei mit dem jetzigen Stand – damit kannst du das Board später wieder öffnen.', backupYes:'Backup speichern', backupNo:'Ohne Backup',
+    leftList:'Board verlassen', deletedOnline:'Board online gelöscht', needOnline:'Dafür muss die Verbindung stehen',
+    boardGoneQ:'Das Board „{name}“ wurde online gelöscht.', boardGoneSub:'Jemand mit dem Passwort hat es für alle gelöscht. Du kannst den letzten Stand als lokale Kopie behalten.', keepCopy:'Lokale Kopie behalten', dropIt:'Entfernen',
+    replaceQ:'Live-Board „{name}“ mit dem Backup „{file}“ ersetzen?', replaceSub:'Alle sehen sofort den Stand aus dem Backup. Link und Passwort bleiben gleich. Vorher wird ein Backup vom jetzigen Stand gespeichert.', replaceOk:'Ersetzen', replaced:'Board durch das Backup ersetzt',
+    offBar:'Offline – verbinde neu … Bis dahin kann das Board nur angesehen werden.', offRO:'Offline: gerade keine Änderungen möglich',
+    liveLeft:'Board verlassen', linkCopied:'Link kopiert. Das Passwort bitte getrennt schicken.',
     liveFail:'⚠ Live-Verbindung gestört', liveOffline:'offline',
     saved:'✓ gespeichert',saveFail:'⚠ Speichern im Browser fehlgeschlagen – bitte exportieren!', copied:'{n} kopiert', hits:'{n} Treffer',
     exported:'Exportiert', imported:'Importiert: {name}', renamed:'Umbenannt',
@@ -534,7 +543,8 @@ const I18N = {
     </table></section>
     <section><h4>Boards, Live &amp; Dateien</h4><table>
       <tr><td>💻 Board</td><td>Liegt nur in diesem Browser (jede Adresse und jedes Gerät hat eine eigene Liste)</td></tr>
-      <tr><td>📡 Board</td><td>Live: Der Inhalt liegt verschlüsselt im Netz, jeder mit Link + Passwort arbeitet mit – auch wenn du offline bist. Der Name gilt für alle; Umbenennen ändert ihn bei allen.</td></tr>
+      <tr><td>📡 Board</td><td>Live: Es gibt nur diesen einen Stand – verschlüsselt im Netz, jeder mit Link + Passwort arbeitet direkt darin mit. Ohne Verbindung ist das Board nur zum Ansehen da. Der Name gilt für alle; Umbenennen ändert ihn bei allen.</td></tr>
+      <tr><td>🟢 → Mehr …</td><td><b>Mit Backup ersetzen:</b> der Stand einer Backup-Datei gilt sofort für alle, Link + Passwort bleiben. <b>Board verlassen:</b> nur aus deiner Liste (wieder beitreten geht jederzeit) oder online für alle löschen</td></tr>
       <tr><td>📡 Live → Teilen</td><td>Das offene Board geht live; du vergibst ein Passwort und schickst Link + Passwort weiter</td></tr>
       <tr><td>📡 Live → Beitreten</td><td>Link einfügen (oder einfach öffnen) + Passwort – das Board kommt als eigenes 📡-Board dazu, nichts wird überschrieben</td></tr>
       <tr><td>Board-Code</td><td>Steht im Live-Fenster (🟢). Bei allen gleich = alle sind im selben Board</td></tr>
@@ -570,15 +580,18 @@ const I18N = {
     dlgLivePw:'Password for “{name}”', dlgLivePwSub:'Everything is encrypted in the browser with it. Without the password nobody can read the board, not even Google. Keep it safe: it cannot be reset.',
     liveGo:'Connect', liveConnecting:'Connecting …', liveJoined:'Live board “{name}” connected',
     liveShared:'“{name}” is live now – send the link and the password to the others',
-    claudeBtn:'🤖 Claude', claudeQ:'Let Claude work on “{name}”?', claudeSub:'You get a Claude key for this one board. Paste it into the chat with Claude. It opens only this board – not your password and not your other boards. Anyone who has the key can open this board, so only give it to Claude. You can take it back any time: 🤖 Claude → Stop sharing.', claudeOk:'Share with Claude',
-    claudeOn:'“{name}” is shared with Claude 🤖', claudeOnSub:'Claude key (copy it into the chat with Claude):', claudeCopy:'Copy key', claudeStop:'Stop sharing',
-    claudeStopQ:'Stop sharing “{name}” with Claude?', claudeStopSub:'The board moves to a new hidden address and gets a new key, so the old Claude key opens nothing any more. The password stays the same, the link changes. Your other devices and everyone else on the board enter the password once more.',
-    claudePw:'Password of “{name}” to confirm', claudeCopied:'Claude key copied – paste it into the chat with Claude', claudeStopped:'Claude can no longer open “{name}” – the new link applies from now on',
-    claudeOffline:'Offline right now – try again when it shows 🟢', claudeOldLink:'Switch to the new link first (📡 Live), then this works', claudeTag:'🤖 Claude works on this board (key shared)',
-    relockQ:'“{name}” got a new key', relockSub:'Enter the board’s password once more to keep working on it.',
-    liveInfo:'Live board “{name}” · {n} online', copyLink:'Copy link', liveLeave:'Stop live',
-    liveLeaveQ:'Stop the live connection for this board?', liveLeaveSub:'You keep the board as a normal local copy. The others keep working online.',
-    liveLeft:'Live stopped, the board is local only now', linkCopied:'Link copied. Please send the password separately.',
+    liveInfo:'Live board “{name}” · {n} online', copyLink:'Copy link', liveLeave:'More …',
+    moreQ:'What do you want to do with “{name}”?', moreSub:'Replace with backup: the state from a backup file applies to everyone right away. Link and password stay the same.\nLeave board: it disappears from your list – or, if you like, online for everyone.',
+    replaceBtn:'Replace with backup', leaveBtn:'Leave board',
+    leaveQ:'Leave the board “{name}”?', leaveSub:'Only from my list: the others keep working, and you can rejoin any time via the link.\nDelete online: the board is gone for everyone.',
+    leaveList:'Only from my list', leaveDelete:'Delete online',
+    delOnlineQ:'Really delete “{name}” for everyone?', delOnlineSub:'The board disappears online. Anyone who has it open gets a notice and can keep a local copy. The only way back is a backup.', delOnlineOk:'Delete for everyone',
+    backupFirstQ:'Save a backup first?', backupFirstSub:'A file with the current state – you can open the board again from it later.', backupYes:'Save backup', backupNo:'No backup',
+    leftList:'Left the board', deletedOnline:'Board deleted online', needOnline:'This needs a connection',
+    boardGoneQ:'The board “{name}” was deleted online.', boardGoneSub:'Someone with the password deleted it for everyone. You can keep the last state as a local copy.', keepCopy:'Keep a local copy', dropIt:'Remove',
+    replaceQ:'Replace the live board “{name}” with the backup “{file}”?', replaceSub:'Everyone sees the backup’s state right away. Link and password stay the same. A backup of the current state is saved first.', replaceOk:'Replace', replaced:'Board replaced with the backup',
+    offBar:'Offline – reconnecting… Until then the board is view-only.', offRO:'Offline: changes aren’t possible right now',
+    liveLeft:'Left the board', linkCopied:'Link copied. Please send the password separately.',
     liveFail:'⚠ Live connection problem', liveOffline:'offline',
     saved:'✓ saved',saveFail:'⚠ Could not save in the browser – please export!', copied:'{n} copied', hits:'{n} matches',
     exported:'Exported', imported:'Imported: {name}', renamed:'Renamed',
@@ -651,7 +664,8 @@ const I18N = {
     </table></section>
     <section><h4>Boards, live &amp; files</h4><table>
       <tr><td>💻 board</td><td>Only in this browser (every address and every device has its own list)</td></tr>
-      <tr><td>📡 board</td><td>Live: the content is stored encrypted online, everyone with link + password works on it – even while you are offline. The name is the same for everyone; renaming changes it for all.</td></tr>
+      <tr><td>📡 board</td><td>Live: there is only this one version – encrypted online, everyone with link + password works right in it. Without a connection the board is view-only. The name is the same for everyone; renaming changes it for all.</td></tr>
+      <tr><td>🟢 → More …</td><td><b>Replace with backup:</b> the state of a backup file applies to everyone right away, link + password stay. <b>Leave board:</b> only from your list (you can rejoin any time) or delete it online for everyone</td></tr>
       <tr><td>📡 Live → Share</td><td>The open board goes live; you choose a password and send link + password</td></tr>
       <tr><td>📡 Live → Join</td><td>Paste the link (or just open it) + password – the board is added as a 📡 board of its own, nothing is overwritten</td></tr>
       <tr><td>Board code</td><td>Shown in the live window (🟢). Same for everyone = everyone is on the same board</td></tr>
@@ -678,7 +692,7 @@ if (IS_TOUCH) document.body.classList.add('touch');
 const IS_PHONE = IS_TOUCH || (navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
   || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 if (IS_PHONE) document.body.classList.add('touch');
-const BUILD = '2026-12-05i';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
+const BUILD = '2026-12-06a';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
 const MAC_HELP = {
   de: '<tr><td>Trackpad</td><td>Zwei Finger wischen = verschieben · auseinanderziehen = zoomen</td></tr><tr><td><kbd>Ctrl</kbd>+Klick</td><td>Wie Rechtsklick (Menü)</td></tr>',
   en: '<tr><td>Trackpad</td><td>Two-finger swipe = move · pinch = zoom</td></tr><tr><td><kbd>Ctrl</kbd>+click</td><td>Same as right-click (menu)</td></tr>' };
@@ -798,6 +812,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('palPop'
 const PENW = { XS:1, S:2, M:4, L:9 };
 let penMode = false, penColor = null, penWidth = 4, penTool = 'pen';   // penTool: pen | brush | quill
 let selMode = false;   // Handy: Auswahl-Modus (Rechteck mit einem Finger)
+let liveLock = false;  // Live-Board ohne Verbindung → nur ansehen
 let eraserOn = false, ctrlDown = false;   // Radierer: Knopf oder Strg gedrückt halten
 
 const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
@@ -827,9 +842,19 @@ function liveOffSet(room, off) {
   const l = liveOffList().filter(r => r !== room); if (off) l.push(room);
   try { LS && LS.setItem(LIVE_OFF_KEY, JSON.stringify(l.slice(-100))); } catch (e) {}
 }
-function stripLiveOff() {                    // Boards, deren Live beendet wurde, wieder normal machen; true = etwas geändert
+function stripLiveOff() {                    // verlassene Live-Boards auch in anderen Fenstern entfernen (nie eine Offline-Doublette); true = etwas geändert
   const off = liveOffList(); let changed = false;
-  if (off.length) for (const id of store.order) { const b = store.boards[id]; if (b.live && off.includes(b.live.room)) { delete b.live; changed = true; } }
+  if (off.length) for (const id of [...store.order]) {
+    const b = store.boards[id];
+    if (b && b.live && off.includes(b.live.room)) {
+      delete store.boards[id]; store.order = store.order.filter(x => x !== id);
+      (store.deleted = store.deleted || {})[id] = Date.now(); changed = true;
+    }
+  }
+  if (changed) {
+    if (!store.order.length) { const b = newBoard(t('fallbackBoard')); store.boards[b.id] = b; store.order.push(b.id); }
+    if (!store.boards[store.current]) store.current = store.order[0];
+  }
   return changed;
 }
 stripLiveOff();
@@ -871,6 +896,9 @@ function diffState(a, b) {
 }
 function takeDiff() {                  // Änderungen seit dem letzten Stand → senden
   const now = stateOf(), d = diffState(lastState, now);
+  if (d && liveLock) {                   // Live-Board ohne Verbindung: nur ansehen → Änderung zurücknehmen
+    applyDiff(d, 0); liveRender(); setStatus(t('offRO'), true); return null;
+  }
   if (d) { lastState = now; board.mod = Date.now(); if (live) livePush(live, d); }   // mod = Zeit der letzten Inhaltsänderung (für mehrere Fenster)
   return d;
 }
@@ -906,6 +934,7 @@ function applyDiff(d, side) {
 }
 function undoRedo(from, to, side) {
   if (!from.length) return;
+  if (liveLock) { setStatus(t('offRO'), true); return; }
   if (editing) stopEdit();
   const d = from.pop(); applyDiff(d, side); to.push(d);
   takeDiff(); sel.clear(); selLink = null;
@@ -958,7 +987,7 @@ function writeStore() {
   let other = null;
   try { other = JSON.parse(LS.getItem(LS_KEY)); } catch (e) {}
   if (mergeFrom(other)) reloadCurrent();
-  stripLiveOff();
+  if (stripLiveOff() && board !== store.boards[store.current]) reloadCurrent();
   LS.setItem(LS_KEY, JSON.stringify(store));
 }
 function reloadCurrent() {                // aktuelles Board kam aus einem anderen Fenster → neu anzeigen
@@ -1243,6 +1272,7 @@ function addItem(type, at, props = {}) {
 }
 
 function startEdit(id) {
+  if (liveLock) { setStatus(t('offRO'), true); return; }
   if (editing && editing !== id) stopEdit();
   const el = els.get(id); if (!el || !DEF[byId(id)?.type]) return;   // Skizzen/Bilder haben keinen Text
   editing = id; sel = new Set([id]); selLink = null;
@@ -2863,8 +2893,7 @@ window.addEventListener('storage', e => {
     return;
   }
   if (e.key !== LIVE_OFF_KEY) return;
-  const wasLive = !!board.live;
-  if (stripLiveOff() && wasLive && !board.live) { liveClose(); setStatus(t('liveLeft')); }
+  if (stripLiveOff()) { if (board !== store.boards[store.current]) { reloadCurrent(); setStatus(t('liveLeft')); } else refreshBoardSel(); }
   liveBadge();
 });
 
@@ -2892,14 +2921,12 @@ function vvSync() {
 }
 if (window.visualViewport) { visualViewport.addEventListener('resize', vvSync); visualViewport.addEventListener('scroll', vvSync); }
 let askLast = null;   // welcher Knopf zuletzt: 'ok' | 'cancel' | 'alt'
-function ask(msg, { value = null, sub = '', ok = t('ok'), danger = false, noCancel = false, password = false, alt = null, alt2 = null, placeholder = '', focus = true } = {}) {
+function ask(msg, { value = null, sub = '', ok = t('ok'), danger = false, noCancel = false, password = false, alt = null, placeholder = '', focus = true } = {}) {
   return new Promise(resolve => {
     const back = $('dlgBack'), inp = $('dlgIn'), okB = $('dlgOk'), cancelB = $('dlgCancel'), altB = $('dlgAlt');
     inp.type = password ? 'password' : 'text'; inp.placeholder = placeholder; askLast = 'cancel';
     altB.textContent = alt || ''; altB.style.display = alt ? '' : 'none';
     altB.onclick = () => { askLast = 'alt'; close('alt'); };
-    const alt2B = $('dlgAlt2'); alt2B.textContent = alt2 || ''; alt2B.style.display = alt2 ? '' : 'none';
-    alt2B.onclick = () => { askLast = 'alt2'; close('alt2'); };
     if (editing) stopEdit();
     dlgOpen = true;
     $('dlgMsg').textContent = msg;
@@ -2912,7 +2939,7 @@ function ask(msg, { value = null, sub = '', ok = t('ok'), danger = false, noCanc
     setTimeout(() => { if (value !== null && (focus || !IS_PHONE)) { inp.focus(); inp.select(); } else if (!IS_PHONE) okB.focus(); }, 0);
     const close = v => {
       back.classList.remove('show'); dlgOpen = false;
-      okB.onclick = cancelB.onclick = altB.onclick = alt2B.onclick = back.onkeydown = back.onpointerdown = null;
+      okB.onclick = cancelB.onclick = altB.onclick = back.onkeydown = back.onpointerdown = null;
       if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();   // Tastatur zu
       fixScroll(); setTimeout(fixScroll, 350); setTimeout(fixScroll, 900);
       resolve(v);
@@ -3032,14 +3059,15 @@ async function liveConnect(b) {
   const root = F.ref(F.db, 'rooms/' + b.live.room);
   const s = { b, F, key, root, R: p => F.child(root, p), out: Promise.resolve(), inq: Promise.resolve(),
     mine: new Map(), offs: [], refOf: new Map(), imgs: new Map(), loading: new Set(), uploaded: new Set(),
-    idRef: new Map(), order: null, users: 1, online: false, people: [] };
-  const [hasSn, movedSn] = await Promise.all([F.get(F.query(s.R('items'), F.limitToFirst(1))), F.get(s.R('meta/moved'))]);
+    idRef: new Map(), order: null, users: 1, online: false, people: [], sent: new Map() };
+  const [hasSn, delSn, movedSn] = await Promise.all([F.get(F.query(s.R('items'), F.limitToFirst(1))), F.get(s.R('meta/deleted')),
+    b.live.id ? null : F.get(s.R('meta/moved'))]);
   const has = hasSn.exists();
-  s.moved = movedSn.exists();                  // Raum ist umgezogen/geleert → nie wieder etwas hineinschreiben (alter Schlüssel!)
   if (b !== board || live) return;            // inzwischen gewechselt
+  if (delSn.exists()) { liveGone(b); return; }                                   // online gelöscht → nichts hochladen
+  if (movedSn && movedSn.exists()) { live = s; await liveFollowMove(s, movedSn.val()); return; }   // umgezogen → nicht den alten Raum neu füllen
   live = s;
-  if (s.moved) {}                              // meta/moved-Beobachter unten übernimmt (umziehen / Passwort neu)
-  else if (!has) {                                  // neues Live-Board: alles hochladen (leeres Board: nichts zu senden)
+  if (!has) {                                  // neues Live-Board: alles hochladen (leeres Board: nichts zu senden)
     const all = diffState({ items: new Map(), links: new Map(), order: '' }, stateOf());
     if (all) livePush(s, all);
   }
@@ -3051,13 +3079,13 @@ async function liveConnect(b) {
   // Name des Boards: kommt von Firebase, gilt für alle. Alte Boards ohne Namen dort → eigenen hochladen.
   s.offs.push(F.onValue(s.R('meta/name'), sn => inq(async () => {
     const v = sn.val();
-    if (v === null) { if (!s.moved) livePushName(s); return; }
+    if (v === null) { livePushName(s); return; }
     if (s.mine.get('meta/name') === v) return;
     const nm = (await unseal(s.key, v)).trim().slice(0, 80);
     if (nm && nm !== s.b.name) { s.b.name = nm; s.b.mod = Date.now(); refreshBoardSel(); save(); }
   })));
-  s.offs.push(F.onValue(s.R('meta/moved'), sn => { const v = sn.val(); if (v) inq(() => liveFollowMove(s, v)); }));   // Board umgezogen / neuer Schlüssel?
-  s.offs.push(F.onValue(s.R('meta/claude'), sn => { s.claude = sn.exists(); }));   // 🤖 mit Claude geteilt?
+  if (!b.live.id) s.offs.push(F.onValue(s.R('meta/moved'), sn => { const v = sn.val(); if (v) inq(() => liveFollowMove(s, v)); }));   // altes Board umgezogen?
+  s.offs.push(F.onValue(s.R('meta/deleted'), sn => { if (sn.val()) inq(() => liveGone(b)); }));   // jemand hat es online gelöscht
   for (const kind of ['items', 'links']) {
     const fn = kind === 'items' ? liveItemIn : liveLinkIn, q = s.R(kind);
     s.offs.push(F.onChildAdded(q, sn => inq(() => fn(s, sn.key, sn.val()))));
@@ -3068,7 +3096,12 @@ async function liveConnect(b) {
   const me = s.R('presence/' + CLIENT);
   s.offs.push(F.onValue(F.ref(F.db, '.info/connected'), sn => {
     s.online = !!sn.val();
-    if (s.online && live === s) { F.onDisconnect(me).remove(); livePresence(s); }
+    if (s.online && live === s) {
+      F.onDisconnect(me).remove(); livePresence(s);
+      F.set(s.R('meta/seen'), F.serverTimestamp()).catch(() => {});   // „zuletzt benutzt“ (unverschlüsselt) → verwaiste Räume in der Firebase-Konsole erkennbar
+      setTimeout(() => liveSweepImages(s), 20000);
+      liveCleanOld(b);
+    }
     liveBadge();
   }));
   s.offs.push(F.onValue(s.R('presence'), sn => {
@@ -3098,10 +3131,16 @@ function liveClose() {
   liveBadge();
 }
 function livePush(s, d) {
-  if (!d || s.moved) return;
+  if (!d) return;
   const items = Object.entries(d.items).map(([id, p]) => [id, p[1]]);
   const links = Object.entries(d.links).map(([id, p]) => [id, p[1]]);
   const order = d.order ? d.order[1] : null;
+  // Gesendete Änderungen kurz merken: überschreibt ein gleichzeitiger fremder Stand sie, setzt liveItemIn sie wieder ein
+  for (const [id, p] of Object.entries(d.items)) {
+    if (p[0] === null || p[1] === null) { s.sent.delete(id); continue; }
+    const o = s.sent.get(id), fresh = o && Date.now() - o.t < SENT_MS;
+    s.sent.set(id, { base: fresh ? o.base : p[0], mine: p[1], t: Date.now() });
+  }
   s.out = s.out.then(async () => {
     if (live !== s) return;
     const up = {};
@@ -3164,11 +3203,42 @@ async function liveItemIn(s, id, val) {
     if (s.imgs.has(k)) o.src = s.imgs.get(k); else { o.src = ''; s.idRef.set(o.id, k); liveLoadImg(s, k); }
   }
   if (Array.isArray(o.parts)) o.parts = partsIn(s, o.parts);
-  const now = byId(id);
-  if (now && itemJson(now) !== lastState.items.get(id)) return;  // eigene Änderung läuft noch → eigene gewinnt
+  const now = byId(id), base = lastState.items.get(id);
+  if (now && base !== undefined) {
+    /* Gleichzeitig am selben Element (wie bei Miro je Eigenschaft): „du verschiebst, ich färbe um“ behält beides.
+       Nur wenn beide DIESELBE Eigenschaft ändern, gewinnt die letzte. */
+    const loc = JSON.parse(itemJson(now));
+    if (o.type === 'image' && !o.src && loc.src) o.src = loc.src;          // Bild lädt noch → vorhandenes behalten
+    const dirty = itemJson(now) !== base;
+    if (dirty) {                                                            // eigene Änderung noch nicht gesendet (z.B. beim Ziehen)
+      const b0 = JSON.parse(base), merged = { ...o };
+      for (const k of new Set([...Object.keys(loc), ...Object.keys(b0)]))
+        if (k !== 'src' && !sameVal(loc[k], b0[k])) { if (k in loc) merged[k] = loc[k]; else delete merged[k]; }
+      lastState.items.set(id, JSON.stringify(shaped(now, o)));            // Basis = fremder Stand → beim Senden geht nur die eigene Änderung raus
+      upsertItem(merged); syncOrderState(); liveRender(); return;
+    }
+    const sent = s.sent.get(id);
+    if (sent && Date.now() - sent.t < SENT_MS) {                            // eigene gesendete Änderung von einem gleichzeitigen Stand überschrieben?
+      const sb = JSON.parse(sent.base), sm = JSON.parse(sent.mine), merged = { ...o }; let re = false;
+      for (const k of new Set([...Object.keys(sb), ...Object.keys(sm)])) {
+        if (k === 'src' || sameVal(sb[k], sm[k]) || sameVal(o[k], sm[k])) continue;
+        if (sameVal(o[k], sb[k])) { re = true; if (k in sm) merged[k] = sm[k]; else delete merged[k]; }   // die anderen haben sie nicht angefasst → wieder einsetzen
+      }
+      upsertItem(merged); lastState.items.set(id, itemJson(byId(id))); syncOrderState(); liveRender();
+      if (re) livePush(s, { items: { [id]: [null, itemJson(byId(id))] }, links: {}, order: null });
+      return;
+    }
+  }
   upsertItem(o);
   if (!now && s.order) applyOrder(s.order);
   lastState.items.set(id, itemJson(byId(id))); syncOrderState(); liveRender();
+}
+const SENT_MS = 15000;
+const sameVal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+function shaped(cur, o) {                      // o in der Feld-Reihenfolge, die upsertItem(o) auf cur ergäbe (für Textvergleiche)
+  const r = JSON.parse(itemJson(cur));
+  for (const k of Object.keys(r)) if (!(k in o)) delete r[k];
+  return Object.assign(r, o);
 }
 async function liveLinkIn(s, id, val) {
   if (val !== null && s.mine.get('links/' + id) === val) return;
@@ -3297,9 +3367,8 @@ $('bLive').onclick = async () => {
     .map(r0 => '🟢 ' + (r0.dev ? r0.dev + ' ' : '') + (r0.nm || t('guest')) + (r0.me ? ' (' + t('youTag') + ')' : '') + (r0.n > 1 ? ' ×' + r0.n : '')).join('\n');
   const code = board.live.room.slice(0, 4).toUpperCase();   // gleicher Code = gleiches Board (Name + Passwort stimmen)
   let r = await ask(t('liveInfo', { name: board.name, n: live && live.online ? rows.size : 0 }),
-    { sub: list + (live && live.claude ? '\n' + t('claudeTag') : '') + '\n\n' + t('liveCode', { code }) + '\n' + link + '\n\n' + t('yourName'), value: userName, placeholder: t('guest'),
-      ok: t(canShareLink ? 'shareLink' : 'copyLink'), alt: t('liveLeave'), alt2: t('claudeBtn'), focus: false });
-  if (r === 'alt2') return liveClaude();
+    { sub: list + '\n\n' + t('liveCode', { code }) + '\n' + link + '\n\n' + t('yourName'), value: userName, placeholder: t('guest'),
+      ok: t(canShareLink ? 'shareLink' : 'copyLink'), alt: t('liveLeave'), focus: false });
   if (r !== 'alt') {                  // Name übernehmen, egal welcher Knopf (außer "Live beenden")
     const nn = $('dlgIn').value.trim().slice(0, 30);
     if (nn !== userName) { userName = nn; try { LS && LS.setItem(USER_KEY, nn); } catch (e) {} if (live) livePresence(live); }
@@ -3309,11 +3378,9 @@ $('bLive').onclick = async () => {
     try { await navigator.share({ title: "Oli's Pinboard – " + board.name, url: link }); setTimeout(fixScroll, 300); return; }
     catch (e) { setTimeout(fixScroll, 300); if (e.name === 'AbortError') return; }
   }
-  if (r === 'alt') {
-    const yes = await ask(t('liveLeaveQ'), { sub: t('liveLeaveSub'), ok: t('liveLeave'), danger: true });
-    if (!yes) return;
-    const room = board.live.room;
-    liveClose(); delete board.live; liveOffSet(room, true); save(); liveBadge(); refreshBoardSel(); setStatus(t('liveLeft'));
+  if (r === 'alt') {                  // Mehr …: mit Backup ersetzen oder Board verlassen
+    const m = await ask(t('moreQ', { name: board.name }), { sub: t('moreSub'), ok: t('replaceBtn'), alt: t('leaveBtn') });
+    if (m === true) liveReplace(); else if (m === 'alt') liveLeaveFlow();
   } else if (r) {
     try { await navigator.clipboard.writeText(link); setStatus(t('linkCopied')); } catch (e) { setStatus(link, true); }
   }
@@ -3366,6 +3433,8 @@ async function liveMigrate() {
     await live.out;
     const oldKey = await keyOf(old.key);
     await F.set(F.ref(F.db, 'rooms/' + old.room + '/meta/moved'), await seal(oldKey, JSON.stringify({ id, room: k2.room, key: k2.key })));
+    F.set(F.ref(F.db, 'rooms/' + old.room + '/meta/movedAt'), F.serverTimestamp()).catch(() => {});
+    b.live.oldRoom = old.room; b.live.movedAt = Date.now();   // nach 30 Tagen leert liveCleanOld den alten Raum
     save(); refreshBoardSel(); liveBadge(); setStatus(t('migrated'));
     $('bLive').click();                          // neuen Link gleich zeigen
   } catch (err) { b.live = old; liveError(err); liveConnect(b).catch(liveError); }
@@ -3374,8 +3443,13 @@ async function liveMigrate() {
 async function liveFollowMove(s, v) {
   const b = s.b;
   const m = JSON.parse(await unseal(s.key, v));
-  if (m && m.relock && m.id) return liveRelock(s, m.id);
   if (!m || !m.id || !m.room || !m.key || b.live.id) return;
+  // Alter Raum: Umzugsdatum merken; nach 30 Tagen nur noch den (verschlüsselten) Hinweis behalten, Inhalt löschen
+  try {
+    const ma = (await s.F.get(s.R('meta/movedAt'))).val();
+    if (!ma) s.F.set(s.R('meta/movedAt'), s.F.serverTimestamp()).catch(() => {});
+    else if (Date.now() - ma > OLD_ROOM_MS) s.F.update(s.root, { items: null, links: null, images: null, 'meta/order': null }).catch(() => {});
+  } catch (e) {}
   const twin = store.order.map(x => store.boards[x]).find(x => x !== b && x.live && x.live.room === m.room);
   if (twin) {                                    // z.B. nochmal über den alten Link beigetreten → doppeltes Board entfernen
     liveClose(); delete store.boards[b.id]; store.order = store.order.filter(x => x !== b.id);
@@ -3386,71 +3460,135 @@ async function liveFollowMove(s, v) {
   b.mod = Date.now(); save(); refreshBoardSel(); setStatus(t('liveMoved', { name: b.name }));
   if (b === board) liveConnect(b).catch(liveError);
 }
-/* 🤖 Mit Claude teilen (ab 2026-12-05i)
-   Claude bekommt einen „Claude-Schlüssel“ = Board-Code + Raum + AES-Schlüssel dieses EINEN Boards (nie das Passwort).
-   Damit liest/schreibt Claude das Board über die Firebase-REST-Schnittstelle. Andere Boards haben eigene Räume + Schlüssel.
-   Zurücknehmen: Board zieht mit gleichem Passwort auf einen neuen Code (→ neuer Raum + Schlüssel), der alte Raum wird geleert;
-   dort bleibt nur „meta/moved“ = { id, relock } – ohne Schlüssel. Wer das Passwort kennt, gibt es einmal neu ein; Claude nicht. */
-const claudeKey = b => 'olis-pinboard-claude-v1.' + b.live.id + '.' + b.live.room + '.' + b.live.key;
-async function liveClaude() {
-  const b = board;
-  if (!b.live || !b.live.id) return setStatus(t('claudeOldLink'));
-  if (!live || live.b !== b || !live.online) return setStatus(t('claudeOffline'));
-  const s = live;
-  if (!s.claude) {
-    if (!await ask(t('claudeQ', { name: b.name }), { sub: t('claudeSub'), ok: t('claudeOk') })) return;
-    try { await s.F.set(s.R('meta/claude'), await seal(s.key, JSON.stringify({ on: Date.now() }))); s.claude = true; }
-    catch (err) { return liveError(err); }
+/* ---------- Ein Stand wie bei Miro: ohne Verbindung nur ansehen ----------
+   Kurze Aussetzer (bis 3,5 s) überbrückt Firebase selbst; danach ist das Live-Board gesperrt, bis die Verbindung wieder steht. */
+let liveOffT = 0;
+function liveLockTick() {
+  const off = !!board.live && !(live && live.b === board && live.online);
+  if (!off) liveOffT = 0; else if (!liveOffT) liveOffT = Date.now();
+  const lock = off && Date.now() - liveOffT > 3500;
+  if (lock === liveLock) return;
+  if (lock) {
+    if (editing) stopEdit();          // was bis eben getippt wurde, geht noch in die Warteschlange
+    if (penMode) setPen(false);
+    sel.clear(); selLink = null; closeMenu(); closePal();
+    $('offBar').textContent = t('offBar');
   }
-  const r = await ask(t('claudeOn', { name: b.name }), { sub: t('claudeOnSub'), value: claudeKey(b), ok: t('claudeCopy'), alt: t('claudeStop'), focus: false });
-  if (r === 'alt') return liveUnshareClaude();
-  if (askLast === 'ok') { try { await navigator.clipboard.writeText(claudeKey(b)); setStatus(t('claudeCopied')); } catch (e) { setStatus(claudeKey(b), true); } }
+  liveLock = lock; document.body.classList.toggle('liveoff', lock); render();
 }
-async function liveUnshareClaude() {
-  const b = board, old = { ...b.live };
-  if (!await ask(t('claudeStopQ', { name: b.name }), { sub: t('claudeStopSub'), ok: t('claudeStop'), danger: true })) return;
-  if (b.items.some(i => (i.type === 'image' && !i.src) || (i.parts && JSON.stringify(i.parts).includes('"ref:')))) { setStatus(t('migrateWait')); return; }
-  let pw;
-  for (;;) {
-    pw = await ask(t('claudePw', { name: b.name }), { value: '', ok: t('claudeStop'), password: true });
-    if (pw) pw = pw.trim();
-    if (!pw) return;
-    if ((await liveKeysId(old.id, pw)).room === old.room) break;
-    if (!await ask(t('liveNoBoard'), { sub: t('migratePwWrong'), ok: t('liveNewRetry') })) return;
+setInterval(liveLockTick, 700);
+/** Board nur bei mir entfernen (wie 🗑, aber ohne Rückfrage) */
+function removeBoardLocal(b) {
+  (store.deleted = store.deleted || {})[b.id] = Date.now();
+  delete store.boards[b.id]; store.order = store.order.filter(id => id !== b.id);
+  if (!store.order.length) { const n = newBoard(t('fallbackBoard')); store.boards[n.id] = n; store.order.push(n.id); }
+  if (board === b) switchBoard(store.order[0]); else { refreshBoardSel(); save(); }
+}
+/** 🟢 → Mehr … → Board verlassen: nur aus meiner Liste oder online für alle löschen; vorher Backup anbieten */
+async function liveLeaveFlow() {
+  const b = board; if (!b.live) return;
+  const room = b.live.room;
+  const q = await ask(t('leaveQ', { name: b.name }), { sub: t('leaveSub'), ok: t('leaveList'), alt: t('leaveDelete') });
+  if (!q) return;
+  const del = q === 'alt';
+  if (del) {
+    if (!live || live.b !== b || !live.online) { setStatus(t('needOnline'), true); return; }
+    if (!await ask(t('delOnlineQ', { name: b.name }), { sub: t('delOnlineSub'), ok: t('delOnlineOk'), danger: true })) return;
   }
-  setStatus(t('liveConnecting'), true);
-  try {
-    const id = toHex(crypto.getRandomValues(new Uint8Array(8))), k2 = await liveKeysId(id, pw), F = await firebase();
-    b.live = { id, name: b.name, room: k2.room, key: k2.key };
-    await liveConnect(b);                        // neuer Raum ist leer → alles wird hochgeladen (ohne meta/claude)
-    if (!live || live.b !== b) throw new Error('not connected');
-    await live.out;
-    const oldRoot = F.ref(F.db, 'rooms/' + old.room), oldKey = await keyOf(old.key);
-    await F.set(F.child(oldRoot, 'meta/moved'), await seal(oldKey, JSON.stringify({ id, relock: true })));   // zuerst: andere Geräte fragen nach dem Passwort
-    await F.update(oldRoot, { items: null, links: null, images: null, presence: null, 'meta/name': null, 'meta/order': null, 'meta/claude': null });
-    save(); refreshBoardSel(); liveBadge(); setStatus(t('claudeStopped', { name: b.name }));
-  } catch (err) { b.live = old; liveError(err); liveConnect(b).catch(liveError); }
-}
-/** Board hat einen neuen Schlüssel bekommen (Claude-Freigabe zurückgenommen) → Passwort einmal neu eingeben */
-async function liveRelock(s, id) {
-  const b = s.b;
-  if (b.live.id === id) return;
-  if (live === s) liveClose();                   // alte Verbindung zu: der alte Raum wird gerade geleert
-  for (;;) {
-    let pw = await ask(t('relockQ', { name: b.name }), { value: '', sub: t('relockSub'), ok: t('liveGo'), password: true });
-    if (pw) pw = pw.trim();
-    if (!pw) return;
+  const bk = await ask(t('backupFirstQ'), { sub: t('backupFirstSub'), ok: t('backupYes'), alt: t('backupNo') });
+  if (!bk) return;
+  if (bk === true) await exportBoard();
+  if (del) {
+    if (!live || live.b !== b || !live.online) { setStatus(t('needOnline'), true); return; }
+    const s = live, nameV = await seal(s.key, b.name);
+    goneAsked.add(room);               // eigene „gelöscht“-Meldung nicht selbst anzeigen
     try {
-      const k = await liveKeysId(id, pw);
-      if (await liveRoomExists(s.F, k.room)) {
-        b.live = { id, name: b.name, room: k.room, key: k.key };
-        b.mod = Date.now(); save(); refreshBoardSel();
-        if (b === board) await liveConnect(b);
-        liveBadge(); setStatus(t('liveMoved', { name: b.name })); return;
-      }
-    } catch (err) { return liveError(err); }
-    if (!await ask(t('liveNoBoard'), { sub: t('liveNoBoardSub'), ok: t('liveNewRetry') })) return;
+      // 1. erst nur „gelöscht“ melden: die anderen trennen sich und können den Inhalt noch als Kopie behalten
+      await s.F.update(s.root, { 'meta/deleted': s.F.serverTimestamp() });
+      liveClose();                     // trennen, sonst schreibt die eigene Verbindung den Namen gleich wieder hinein
+      await new Promise(r => setTimeout(r, 2000));
+      // 2. dann der Grabstein statt leerem Raum; der Name bleibt, damit ältere Versionen ihn nicht neu anlegen
+      await s.F.set(s.root, { meta: { deleted: s.F.serverTimestamp(), name: nameV } });
+    } catch (e) { goneAsked.delete(room); liveError(e); liveConnect(b).catch(liveError); return; }
+  } else liveClose();
+  liveOffSet(room, true);
+  removeBoardLocal(b);
+  setStatus(t(del ? 'deletedOnline' : 'leftList'));
+}
+/** Jemand hat das Board online gelöscht → Hinweis, letzten Stand auf Wunsch als lokale Kopie behalten */
+let goneAsked = new Set();
+async function liveGone(b) {
+  if (!b.live || goneAsked.has(b.live.room)) return;
+  const room = b.live.room; goneAsked.add(room);
+  if (live && live.b === b) liveClose();
+  const r = await ask(t('boardGoneQ', { name: b.name }), { sub: t('boardGoneSub'), ok: t('keepCopy'), alt: t('dropIt'), noCancel: true });
+  let copy = null;
+  if (r !== 'alt') {                   // eigene Kennung, damit andere Fenster die Kopie nicht mit dem gelöschten Board verwechseln
+    copy = newBoard(b.name); copy.items = b.items; copy.links = b.links; if (b.view) copy.view = b.view; copy.mod = Date.now();
+    store.boards[copy.id] = copy; store.order.push(copy.id);
   }
+  liveOffSet(room, true);
+  removeBoardLocal(b);
+  if (copy) switchBoard(copy.id);
+}
+/** 🟢 → Mehr … → Mit Backup ersetzen: Stand aus einer Datei gilt für alle, Link + Passwort bleiben */
+function pickBackupFile() {
+  return new Promise(res => {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.txt,.json,text/plain,application/json';
+    inp.onchange = () => res(inp.files[0] || null); inp.click();
+  });
+}
+async function liveReplace() {
+  const b = board;
+  if (!b.live || !live || live.b !== b || !live.online) { setStatus(t('needOnline'), true); return; }
+  const f = await pickBackupFile(); if (!f) return;
+  let src;
+  try { const o = JSON.parse(await f.text()); src = o.board || o; if (!Array.isArray(src.items)) throw 0; }
+  catch (e) { ask(t('importFail'), { sub: t('importFailSub'), noCancel: true }); return; }
+  if (!await ask(t('replaceQ', { name: b.name, file: f.name }), { sub: t('replaceSub'), ok: t('replaceOk'), danger: true })) return;
+  await exportBoard();                 // Sicherheitskopie vom jetzigen Stand
+  if (board !== b || !live || live.b !== b || liveLock) { setStatus(t('needOnline'), true); return; }
+  if (editing) stopEdit();
+  b.items = src.items; b.links = Array.isArray(src.links) ? src.links : []; sel.clear(); selLink = null;
+  commit(); render(); setStatus(t('replaced'));
+}
+/* ---------- Firebase sauber halten ---------- */
+/** Bilder, die auf dem Board nicht mehr vorkommen, online löschen. Nur wenn ich allein im Board bin
+    (dann hat niemand ein Rückgängig offen, das ein gelöschtes Bild zurückholen könnte), einmal pro Sitzung. */
+const imgSwept = new Set();
+async function liveSweepImages(s) {
+  if (live !== s || !s.online || s.users > 1 || liveLock) return;
+  const room = s.b.live.room; if (imgSwept.has(room)) return;
+  const used = new Set(); let unsure = false;
+  const walk = q => {
+    if (Array.isArray(q.parts)) { q.parts.forEach(walk); return; }
+    if (q.type !== 'image' && q.pt !== 'image') return;
+    const src = q.src || '';
+    if (src.startsWith('ref:')) used.add(src.slice(4));
+    else if (src) { const k = s.refOf.get(src); if (k) used.add(k); else unsure = true; }
+    else if (q.id && s.idRef.has(q.id)) used.add(s.idRef.get(q.id)); else unsure = true;
+  };
+  s.b.items.forEach(walk);
+  if (unsure) return;                  // ein Bild ist noch nicht zugeordnet → lieber nichts löschen
+  let keys;
+  try {
+    const r = await fetch(FB_CONFIG.databaseURL + '/rooms/' + room + '/images.json?shallow=true');
+    if (!r.ok) return;
+    keys = Object.keys((await r.json()) || {});
+  } catch (e) { return; }
+  if (live !== s) return;
+  imgSwept.add(room);
+  const up = {};
+  for (const k of keys) if (!used.has(k)) { up['images/' + k] = null; s.uploaded.delete(k); }   // Rückgängig lädt es dann wieder hoch
+  if (Object.keys(up).length) s.F.update(s.root, up).catch(liveError);
+}
+/** Nach „Auf neuen Link umstellen“: alten Raum nach 30 Tagen leeren, nur der verschlüsselte Umzugs-Hinweis bleibt */
+const OLD_ROOM_MS = 30 * 864e5;
+function liveCleanOld(b) {
+  if (!b.live || !b.live.oldRoom || Date.now() - (b.live.movedAt || 0) < OLD_ROOM_MS || !live) return;
+  const F = live.F, old = b.live.oldRoom;
+  F.update(F.ref(F.db, 'rooms/' + old), { items: null, links: null, images: null, presence: null, 'meta/order': null })
+    .then(() => { delete b.live.oldRoom; delete b.live.movedAt; save(); }).catch(() => {});
 }
 const LIVE_SEEN_KEY = 'brainstorm-board.liveSeen';
 let pendingLive = null;                      // Link, der noch nicht beigetreten ist → 📡 Live nimmt ihn
