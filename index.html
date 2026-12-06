@@ -338,8 +338,9 @@
   body.touch #ctx, body.touch #penbar, body.touch #status { translate:var(--vvx, 0px) var(--vvb, 0px); }
   body.touch #viewport { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
   body.touch #viewport [contenteditable="true"], body.touch #viewport [contenteditable="plaintext-only"] { -webkit-user-select:text; user-select:text; }
-  #menu.big .mhead select { font:inherit; font-weight:700; max-width:70%; padding:.25em .4em; border-radius:max(8px, 1.6vmin);
+  #menu.big .mhead select { font:inherit; font-weight:700; max-width:58%; padding:.25em .4em; border-radius:max(8px, 1.6vmin);
     background:rgba(127,127,127,.13); color:inherit; border:none; }
+  #menu.big .mhead .mlbl { flex:1; margin:0 .6em; font-size:.72em; font-weight:400; opacity:.6; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
   /* PDF-Export: nur das Board, weißes Papier, Farben mitdrucken */
   @media print {
@@ -704,7 +705,7 @@ if (IS_TOUCH) document.body.classList.add('touch');
 const IS_PHONE = IS_TOUCH || (navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
   || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 if (IS_PHONE) document.body.classList.add('touch');
-const BUILD = '2026-12-06b';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
+const BUILD = '2026-12-06c';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
 const MAC_HELP = {
   de: '<tr><td>Trackpad</td><td>Zwei Finger wischen = verschieben · auseinanderziehen = zoomen</td></tr><tr><td><kbd>Ctrl</kbd>+Klick</td><td>Wie Rechtsklick (Menü)</td></tr>',
   en: '<tr><td>Trackpad</td><td>Two-finger swipe = move · pinch = zoom</td></tr><tr><td><kbd>Ctrl</kbd>+click</td><td>Same as right-click (menu)</td></tr>' };
@@ -2096,7 +2097,7 @@ function openMenu(id, cx, cy, big = false, only = '') {   // only = 'layer': nur
   const sep = '<span class="sep"></span>';
   // Kopf: bei einem Element dessen Text, sonst die Board-Auswahl (Handy hat keine Leiste)
   const head = it ? `<span>${escapeHtml(((it.text || '').split('\n')[0] || t('ph_' + it.type) || '').slice(0, 28))}</span>`
-    : `<select data-m="board" title="${t('boardSwitch')}">${store.order.map(bid => `<option value="${bid}"${bid === store.current ? ' selected' : ''}>${boardLabel(store.boards[bid])}</option>`).join('')}</select>`;
+    : `<select data-m="board" title="${t('boardSwitch')}">${store.order.map(bid => `<option value="${bid}"${bid === store.current ? ' selected' : ''}>${boardLabel(store.boards[bid])}</option>`).join('')}</select><span class="mlbl">← ${t('boardSwitch')}</span>`;
   let h = big ? `<div class="mhead">${head}<button data-m="close">✕</button></div>` : '';
   const layerItems = () => b('front', t('layerFront'), t('kPgUp2')) + b('up', t('layerUp'), t('kPgUp')) + b('down', t('layerDown'), t('kPgDn')) + b('back', t('layerBack'), t('kPgDn2'));
   if (only === 'layer') h += layerItems();
