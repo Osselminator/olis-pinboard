@@ -333,9 +333,9 @@
   body.touch #fab #bPenMini { width:auto; min-width:var(--fb); }
   body.touch #fab .fl { position:relative; }
   /* Live-Anzeige als kleines Abzeichen an der ☰-Ecke – braucht keinen eigenen Platz in der Leiste */
-  body.touch #fab #bLiveMini { position:absolute; z-index:1; left:calc(var(--fb) * .62); top:-4px; width:auto; min-width:0; height:auto; font-size:max(11px, calc(var(--fb) * .24)); padding:.15em .45em; border-radius:99px; white-space:nowrap; box-shadow:0 2px 6px rgba(0,0,0,.25); }
+  body.touch #fab #bLiveMini { position:absolute; z-index:1; left:-5px; top:-5px; width:auto; min-width:0; height:auto; font-size:max(11px, calc(var(--fb) * .24)); padding:.15em .45em; border-radius:99px; white-space:nowrap; box-shadow:0 2px 6px rgba(0,0,0,.25); }
   body.touch #fab .selic { width:.92em; height:.92em; display:block; }
-  body.touch #fab #bMenu, body.touch #fab #bUndoMini, body.touch #fab #bRedoMini, body.touch #fab #bPenDone { font-size:calc(var(--fb) * .82); font-weight:700; line-height:1; }
+  body.touch #fab #bMenu, body.touch #fab #bUndoMini, body.touch #fab #bRedoMini, body.touch #fab #bPenDone { font-size:calc(var(--fb) * .74); font-weight:700; line-height:1; overflow:visible; }
   body.touch #fab #bLiveMini:empty { display:none; }
   body.touch #fab button.on { background:var(--accent); color:#fff; }
   #bPenMini .pdot { width:.55em; height:.55em; border-radius:50%; border:2px solid rgba(255,255,255,.85); box-shadow:0 0 0 1px rgba(0,0,0,.25); }
@@ -344,6 +344,11 @@
     touch-action:none; overscroll-behavior:contain; justify-content:flex-start; }
   body.touch #ctx::-webkit-scrollbar, body.touch #penbar::-webkit-scrollbar { display:none; }
   body.touch #ctx > *, body.touch #penbar > * { flex:none; }
+  .crow { display:contents; }
+  body.touch #ctx.rows { flex-direction:column; align-items:flex-start; gap:clamp(4px, 1.2vmin, 8px); }
+  body.touch #ctx .crow { display:flex; align-items:center; gap:2px; flex:none; }
+  body.touch #ctx .crow > * { flex:none; }
+  body.touch #ctx .crow > .sep:first-child, body.touch #ctx .crow > .sep:last-child { display:none; }
   body.touch #ctx button, body.touch #penbar button { font-size:clamp(26px, 8vmin, 46px); min-height:clamp(64px, 18vmin, 110px); min-width:clamp(64px, 18vmin, 110px); }
   body.touch #ctx .pgrid .sw, body.touch #penbar .pgrid .sw { width:clamp(44px, 12vmin, 64px); height:clamp(44px, 12vmin, 64px); }
   body.touch #ctx .pgrid, body.touch #penbar .pgrid { gap:clamp(6px, 1.8vmin, 12px); }
@@ -732,7 +737,7 @@ if (IS_TOUCH) document.body.classList.add('touch');
 const IS_PHONE = IS_TOUCH || (navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
   || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 if (IS_PHONE) document.body.classList.add('touch');
-const BUILD = '2026-12-10g';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
+const BUILD = '2026-12-10h';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
 const MAC_HELP = {
   de: '<tr><td>Trackpad</td><td>Zwei Finger wischen = verschieben · auseinanderziehen = zoomen</td></tr><tr><td><kbd>Ctrl</kbd>+Klick</td><td>Wie Rechtsklick (Menü)</td></tr>',
   en: '<tr><td>Trackpad</td><td>Two-finger swipe = move · pinch = zoom</td></tr><tr><td><kbd>Ctrl</kbd>+click</td><td>Same as right-click (menu)</td></tr>' };
@@ -2028,6 +2033,7 @@ function wrapInFrame() {
 /* ================= Kontextleiste ================= */
 const ctx = $('ctx');
 let ctxSig = '';
+const CTX_BR = '\u0001';   // Trennstelle: Reihe 1 / Reihe 2 der Leiste auf Handy/Tablet
 function updateCtx() {
   const items = board.items.filter(i => sel.has(i.id));
   const sig = items.map(i => i.id + i.color + i.fs + i.sw + i.tc + i.bold + !!i.url).join() + '|' + selLink + '|' + editing;
@@ -2036,7 +2042,7 @@ function updateCtx() {
   let h = '';
   if (items.length && items.every(i => i.type === 'draw')) {
     h += penGrid('data-act="pen" data-v', k => items.every(i => i.color === k), t('strokeColorT'));
-    h += '<span class="sep"></span>';
+    h += '<span class="sep"></span>' + CTX_BR;
     h += '<span class="fold">';
     if (items.every(i => i.tool === 'shape'))   // nur Flächen: Deckkraft statt Strichstärke
       for (const v of SHAPE_OP)
@@ -2065,7 +2071,7 @@ function updateCtx() {
         h += `<button class="${on ? 'on' : ''}" data-act="fs" data-v="${v}" title="${t('fsT')}">${k}</button>`;
       }
       h += '<span class="sep"></span>';
-      h += `<button class="boldbtn${txt.every(i => i.bold) ? ' on' : ''}" data-act="bold" title="${t('boldT')}">B</button>`;
+      h += `<button class="boldbtn${txt.every(i => i.bold) ? ' on' : ''}" data-act="bold" title="${t('boldT')}">B</button>` + CTX_BR;
       h += `<button class="tcbtn${txt.every(i => !i.tc) ? ' on' : ''}" data-act="tc" data-v="auto" style="color:var(--txt)" title="${t('tcT')}: ${t('tc_auto')}">A</button>`;
       h += penGrid('data-act="tc" data-v', k => txt.every(i => i.tc === k), t('tcT'));
       h += '<span class="sep"></span>';
@@ -2083,7 +2089,10 @@ function updateCtx() {
     h += `<span class="title">${t('link')}</span>`;
   }
   h += `<button data-act="del" title="${t('delSelT')}">${t('delSel')}</button>`;
-  ctx.innerHTML = h; ctx.classList.add('show');
+  // Handy/Tablet: Farben oben, der Rest unten – zwei Reihen statt einer sehr langen (am PC: display:contents = eine Reihe wie bisher)
+  const rows = h.split(CTX_BR);
+  ctx.innerHTML = rows.length > 1 ? rows.map(r => `<div class="crow">${r}</div>`).join('') : h;
+  ctx.classList.toggle('rows', rows.length > 1); ctx.classList.add('show');
 }
 ctx.addEventListener('pointerdown', e => e.preventDefault()); // Fokus beim Bearbeiten behalten
 ctx.addEventListener('click', e => {
