@@ -318,15 +318,21 @@
   /* Handy/Tablet: statt der Leiste nur ein Menü-Knopf (+ Live-Anzeige) oben links; alles andere im großen Menü */
   #fab { display:none; }
   body.touch #toolbar { display:none; }
-  body.touch #fab { display:flex; position:fixed; z-index:30; gap:max(8px, 1.6vmin);
-    top:max(10px, env(safe-area-inset-top)); left:max(10px, env(safe-area-inset-left)); }
-  body.touch #fab button { min-width:clamp(48px, 11vmin, 72px); height:clamp(48px, 11vmin, 72px); padding:0 .5em;
-    font-size:clamp(22px, 5.5vmin, 34px); border-radius:max(12px, 2.6vmin); background:var(--ui); color:var(--txt);
-    box-shadow:0 4px 16px rgba(0,0,0,.16); display:flex; align-items:center; justify-content:center; gap:.25em; }
+  /* Handy/Tablet: eine Knopf-Leiste am oberen Rand – links ☰ (+ Live) und Auswählen, Mitte Stift · Radierer · ✓, rechts ↶ ↷.
+     Knopfgröße richtet sich nach der Breite: 8 Knöpfe passen immer in eine Reihe, auf Tablets bis 84 px */
+  body.touch #fab { display:flex; justify-content:space-between; align-items:flex-start; gap:8px;
+    position:fixed; z-index:30; top:max(8px, env(safe-area-inset-top));
+    left:max(8px, env(safe-area-inset-left)); right:max(8px, env(safe-area-inset-right));
+    --fb:clamp(36px, min((100vw - 56px) / 8, 17vmin), 84px); --fg:clamp(4px, 1.2vmin, 10px); pointer-events:none; }
+  body.touch #fab .row { display:flex; flex:0 1 auto; gap:var(--fg); min-width:0; pointer-events:none; }
+  body.touch #fab .fl, body.touch #fab .fr { flex-basis:0; flex-grow:1; min-width:max-content; }   /* gleich breite Seiten → Stift-Gruppe bleibt in der Mitte */
+  body.touch #fab .fr { justify-content:flex-end; }
+  body.touch #fab button { pointer-events:auto; flex:0 1 auto; min-width:30px; width:var(--fb); height:max(var(--fb), min(52px, 15vmin)); padding:0 .2em;
+    font-size:calc(var(--fb) * .46); border-radius:calc(var(--fb) * .26); background:var(--ui); color:var(--txt);
+    box-shadow:0 4px 16px rgba(0,0,0,.16); display:flex; align-items:center; justify-content:center; gap:.2em; }
+  body.touch #fab #bPenMini { width:auto; min-width:var(--fb); }
+  body.touch #fab #bLiveMini { width:auto; font-size:calc(var(--fb) * .34); padding:0 .5em; white-space:nowrap; }
   body.touch #fab #bLiveMini:empty { display:none; }
-  /* Knöpfe untereinander: ☰ (+ Live) · Stift · Auswählen */
-  body.touch #fab { flex-direction:column; align-items:flex-start; }
-  body.touch #fab .row { display:flex; gap:max(8px, 1.6vmin); }
   body.touch #fab button.on { background:var(--accent); color:#fff; }
   #bPenMini .pdot { width:.55em; height:.55em; border-radius:50%; border:2px solid rgba(255,255,255,.85); box-shadow:0 0 0 1px rgba(0,0,0,.25); }
   /* Handy: untere Leisten doppelt so groß, seitlich mit dem Finger schieben (nur die Leiste, nie das Board) */
@@ -434,7 +440,7 @@
 <div id="penbar" class="group"></div>
 <button id="shapeOk" data-t="shapeOkT"></button>
 <div id="menu" class="group"></div>
-<div id="fab"><div class="row"><button id="bMenu" data-t="menuTitle">☰</button><button id="bLiveMini"></button></div><div class="row"><button id="bPenMini" data-t="penTitle">🖌️</button><button id="bEraseMini" data-t="eraserT">🧽</button><button id="bPenDone" class="ponly" data-t="penOff">✓</button></div><div class="row"><button id="bSelMini" data-t="selModeT">⬚</button><button id="bUndoMini" data-t="undoT">↶</button><button id="bRedoMini" data-t="redoT">↷</button></div></div>
+<div id="fab"><div class="row fl"><button id="bMenu" data-t="menuTitle">☰</button><button id="bLiveMini"></button><button id="bSelMini" data-t="selModeT">⬚</button></div><div class="row fm"><button id="bPenMini" data-t="penTitle">🖌️</button><button id="bEraseMini" data-t="eraserT">🧽</button><button id="bPenDone" class="ponly" data-t="penOff">✓</button></div><div class="row fr"><button id="bUndoMini" data-t="undoT">↶</button><button id="bRedoMini" data-t="redoT">↷</button></div></div>
 <div id="status"></div>
 <div id="updBar"><span id="updTxt"></span><button id="updGo"></button></div>
 <div id="offBar"></div>
@@ -722,7 +728,7 @@ if (IS_TOUCH) document.body.classList.add('touch');
 const IS_PHONE = IS_TOUCH || (navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
   || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 if (IS_PHONE) document.body.classList.add('touch');
-const BUILD = '2026-12-10e';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
+const BUILD = '2026-12-10f';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
 const MAC_HELP = {
   de: '<tr><td>Trackpad</td><td>Zwei Finger wischen = verschieben · auseinanderziehen = zoomen</td></tr><tr><td><kbd>Ctrl</kbd>+Klick</td><td>Wie Rechtsklick (Menü)</td></tr>',
   en: '<tr><td>Trackpad</td><td>Two-finger swipe = move · pinch = zoom</td></tr><tr><td><kbd>Ctrl</kbd>+click</td><td>Same as right-click (menu)</td></tr>' };
@@ -2224,7 +2230,6 @@ function openPenMenu() {
     for (const v of SHAPE_OP) h += tile('po:' + v, `<span class="dot" style="background:${PEN[penColor] || penColor};opacity:${v};border-radius:22%"></span><span>${Math.round(v * 100)} %</span>`, v === shapeOp);
   else if (penTool !== 'cut') for (const [k, v] of Object.entries(PENW))
     h += tile('pw:' + v, `<span class="pwl" style="height:${Math.max(1.5, v * 1.6)}px"></span><span>${k}</span>`, v === penWidth);
-  h += tile('undo', `<span class="mi">↶</span><span>${t('menuUndo').replace(/^\S+\s+/, '')}</span>`);
   h += tile('penback', `<span class="mi">✓</span><span>${t('penBack')}</span>`);   // schließt nur das Menü, der Stift bleibt an (Stift aus = grüner ✓ oben)
   const keep = menuCtx && menuCtx.pen && menu.classList.contains('show'), st = menu.scrollTop;   // offen lassen = nur neu zeichnen
   menu.innerHTML = h;
