@@ -323,15 +323,19 @@
   body.touch #fab { display:flex; justify-content:space-between; align-items:flex-start; gap:8px;
     position:fixed; z-index:30; top:max(8px, env(safe-area-inset-top));
     left:max(8px, env(safe-area-inset-left)); right:max(8px, env(safe-area-inset-right));
-    --fb:clamp(36px, min((100vw - 56px) / 8, 17vmin), 84px); --fg:clamp(4px, 1.2vmin, 10px); pointer-events:none; }
+    --fb:clamp(40px, min((100vw - 52px) / 7, 19vmin), 96px); --fg:clamp(4px, 1.2vmin, 10px); pointer-events:none; }
   body.touch #fab .row { display:flex; flex:0 1 auto; gap:var(--fg); min-width:0; pointer-events:none; }
   body.touch #fab .fl, body.touch #fab .fr { flex-basis:0; flex-grow:1; min-width:max-content; }   /* gleich breite Seiten → Stift-Gruppe bleibt in der Mitte */
   body.touch #fab .fr { justify-content:flex-end; }
-  body.touch #fab button { pointer-events:auto; flex:0 1 auto; min-width:30px; width:var(--fb); height:max(var(--fb), min(52px, 15vmin)); padding:0 .2em;
-    font-size:calc(var(--fb) * .46); border-radius:calc(var(--fb) * .26); background:var(--ui); color:var(--txt);
+  body.touch #fab button { pointer-events:auto; flex:0 1 auto; min-width:30px; width:var(--fb); height:max(var(--fb), min(58px, 16vmin)); padding:0 .1em;
+    font-size:calc(var(--fb) * .64); border-radius:calc(var(--fb) * .26); background:var(--ui); color:var(--txt);
     box-shadow:0 4px 16px rgba(0,0,0,.16); display:flex; align-items:center; justify-content:center; gap:.2em; }
   body.touch #fab #bPenMini { width:auto; min-width:var(--fb); }
-  body.touch #fab #bLiveMini { width:auto; font-size:calc(var(--fb) * .34); padding:0 .5em; white-space:nowrap; }
+  body.touch #fab .fl { position:relative; }
+  /* Live-Anzeige als kleines Abzeichen an der ☰-Ecke – braucht keinen eigenen Platz in der Leiste */
+  body.touch #fab #bLiveMini { position:absolute; z-index:1; left:calc(var(--fb) * .62); top:-4px; width:auto; min-width:0; height:auto; font-size:max(11px, calc(var(--fb) * .24)); padding:.15em .45em; border-radius:99px; white-space:nowrap; box-shadow:0 2px 6px rgba(0,0,0,.25); }
+  body.touch #fab .selic { width:.92em; height:.92em; display:block; }
+  body.touch #fab #bMenu, body.touch #fab #bUndoMini, body.touch #fab #bRedoMini, body.touch #fab #bPenDone { font-size:calc(var(--fb) * .82); font-weight:700; line-height:1; }
   body.touch #fab #bLiveMini:empty { display:none; }
   body.touch #fab button.on { background:var(--accent); color:#fff; }
   #bPenMini .pdot { width:.55em; height:.55em; border-radius:50%; border:2px solid rgba(255,255,255,.85); box-shadow:0 0 0 1px rgba(0,0,0,.25); }
@@ -440,7 +444,7 @@
 <div id="penbar" class="group"></div>
 <button id="shapeOk" data-t="shapeOkT"></button>
 <div id="menu" class="group"></div>
-<div id="fab"><div class="row fl"><button id="bMenu" data-t="menuTitle">☰</button><button id="bLiveMini"></button><button id="bSelMini" data-t="selModeT">⬚</button></div><div class="row fm"><button id="bPenMini" data-t="penTitle">🖌️</button><button id="bEraseMini" data-t="eraserT">🧽</button><button id="bPenDone" class="ponly" data-t="penOff">✓</button></div><div class="row fr"><button id="bUndoMini" data-t="undoT">↶</button><button id="bRedoMini" data-t="redoT">↷</button></div></div>
+<div id="fab"><div class="row fl"><button id="bMenu" data-t="menuTitle">☰</button><button id="bLiveMini"></button><button id="bSelMini" data-t="selModeT"><svg class="selic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="2.5" y="2.5" width="15" height="15" rx="2" stroke-width="2.2" stroke-dasharray="3.2 3"/><path d="M12.5 11.5 L21.5 15.5 L17.6 17.2 L19.8 21.4 L18.2 22.2 L16 18 L13.2 20.6 Z" fill="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></button></div><div class="row fm"><button id="bPenMini" data-t="penTitle">🖌️</button><button id="bEraseMini" data-t="eraserT">🧽</button><button id="bPenDone" class="ponly" data-t="penOff">✓</button></div><div class="row fr"><button id="bUndoMini" data-t="undoT">↶</button><button id="bRedoMini" data-t="redoT">↷</button></div></div>
 <div id="status"></div>
 <div id="updBar"><span id="updTxt"></span><button id="updGo"></button></div>
 <div id="offBar"></div>
@@ -562,9 +566,9 @@ const I18N = {
       <tr><td><kbd>Strg</kbd>+<kbd>F</kbd></td><td>Suchen</td></tr>
     </table></section>
     <section><h4>Handy &amp; Tablet</h4><table>
-      <tr><td>☰ oben links</td><td>Menü mit allen Funktionen, Board wechseln, Suchen, Live; 🟢 daneben = wer online ist</td></tr>
-      <tr><td>🖌️ darunter</td><td>Stift an + Stift-Menü (Werkzeug, Farbe, Stärke bzw. Deckkraft, Radierer); der Knopf zeigt Werkzeug und Farbe · lange drücken = Stift aus</td></tr>
-      <tr><td>⬚ darunter</td><td>Auswählen: ein Finger ziehen = Rechteck, antippen = dazu/weg, ins Leere tippen = nichts mehr ausgewählt, zwei Finger = verschieben/zoomen · ⬚ nochmal = Ende</td></tr>
+      <tr><td>☰ oben links</td><td>Menü mit allen Funktionen, Board wechseln, Suchen, Live; 🟢 am ☰ = wer online ist</td></tr>
+      <tr><td>🖌️ oben Mitte</td><td>Stift an + Stift-Menü (Werkzeug, Farbe, Stärke bzw. Deckkraft, Radierer); der Knopf zeigt Werkzeug und Farbe · lange drücken = Stift aus</td></tr>
+      <tr><td>⬚ oben links</td><td>Auswählen: ein Finger ziehen = Rechteck, antippen = dazu/weg, ins Leere tippen = nichts mehr ausgewählt, zwei Finger = verschieben/zoomen · ⬚ nochmal = Ende</td></tr>
       <tr><td>Lange drücken</td><td>Menü mit allen Funktionen (auf einem Element: dessen Menü, wie Rechtsklick)</td></tr>
       <tr><td>Doppelt tippen</td><td>Leere Fläche: neue Notiz · Element: Text bearbeiten</td></tr>
       <tr><td>Ein Finger</td><td>Board verschieben oder Element ziehen</td></tr>
@@ -689,9 +693,9 @@ const I18N = {
       <tr><td><kbd>Ctrl</kbd>+<kbd>F</kbd></td><td>Search</td></tr>
     </table></section>
     <section><h4>Phone &amp; tablet</h4><table>
-      <tr><td>☰ top left</td><td>Menu with all functions, switch board, search, live; 🟢 next to it = who is online</td></tr>
-      <tr><td>🖌️ below</td><td>Pen on + pen menu (tool, colour, width or opacity, eraser); the button shows the current tool and colour · long press = pen off</td></tr>
-      <tr><td>⬚ below</td><td>Select mode: drag one finger = rectangle, tap = add/remove, tap empty = deselect all, two fingers = move/zoom · tap ⬚ again to end</td></tr>
+      <tr><td>☰ top left</td><td>Menu with all functions, switch board, search, live; 🟢 on the ☰ = who is online</td></tr>
+      <tr><td>🖌️ top centre</td><td>Pen on + pen menu (tool, colour, width or opacity, eraser); the button shows the current tool and colour · long press = pen off</td></tr>
+      <tr><td>⬚ top left</td><td>Select mode: drag one finger = rectangle, tap = add/remove, tap empty = deselect all, two fingers = move/zoom · tap ⬚ again to end</td></tr>
       <tr><td>Long-press</td><td>Menu with all functions (on an item: its menu, like right-click)</td></tr>
       <tr><td>Double-tap</td><td>Empty space: new note · item: edit text</td></tr>
       <tr><td>One finger</td><td>Move the board or drag an item</td></tr>
@@ -728,7 +732,7 @@ if (IS_TOUCH) document.body.classList.add('touch');
 const IS_PHONE = IS_TOUCH || (navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
   || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 if (IS_PHONE) document.body.classList.add('touch');
-const BUILD = '2026-12-10f';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
+const BUILD = '2026-12-10g';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
 const MAC_HELP = {
   de: '<tr><td>Trackpad</td><td>Zwei Finger wischen = verschieben · auseinanderziehen = zoomen</td></tr><tr><td><kbd>Ctrl</kbd>+Klick</td><td>Wie Rechtsklick (Menü)</td></tr>',
   en: '<tr><td>Trackpad</td><td>Two-finger swipe = move · pinch = zoom</td></tr><tr><td><kbd>Ctrl</kbd>+click</td><td>Same as right-click (menu)</td></tr>' };
