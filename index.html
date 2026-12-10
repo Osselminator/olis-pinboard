@@ -329,6 +329,9 @@
   body.touch #fab .row { display:flex; gap:max(8px, 1.6vmin); }
   body.touch #fab button.on { background:var(--accent); color:#fff; }
   #bPenMini .pdot { width:.55em; height:.55em; border-radius:50%; border:2px solid rgba(255,255,255,.85); box-shadow:0 0 0 1px rgba(0,0,0,.25); }
+  body.touch #fab .ponly { display:none; }        /* Radierer + Fertig nur im Stift-Modus */
+  body.touch.pen #fab .ponly { display:flex; }
+  body.touch.pen #fab #bPenDone { background:#2e9d5b; color:#fff; font-weight:700; }
   body.touch.pen #penbar { display:none; }       /* Handy: Stift-Einstellungen im Kachel-Menü statt Leiste */
   #menu.big > button.on { outline:max(3px, .7vmin) solid var(--accent); outline-offset:-2px; background:rgba(59,108,255,.14); }
   #menu.big .dot { width:min(46cqh, 40cqw); height:min(46cqh, 40cqw); border-radius:50%; box-shadow:inset 0 0 0 2px rgba(127,127,127,.45); }
@@ -417,7 +420,7 @@
 <div id="ctx" class="group"></div>
 <div id="penbar" class="group"></div>
 <div id="menu" class="group"></div>
-<div id="fab"><div class="row"><button id="bMenu" data-t="menuTitle">☰</button><button id="bLiveMini"></button></div><button id="bPenMini" data-t="penTitle">🖌️</button><button id="bSelMini" data-t="selModeT">⬚</button></div>
+<div id="fab"><div class="row"><button id="bMenu" data-t="menuTitle">☰</button><button id="bLiveMini"></button></div><div class="row"><button id="bPenMini" data-t="penTitle">🖌️</button><button id="bEraseMini" class="ponly" data-t="eraserT">🧽</button><button id="bPenDone" class="ponly" data-t="penOff">✓</button></div><button id="bSelMini" data-t="selModeT">⬚</button></div>
 <div id="status"></div>
 <div id="updBar"><span id="updTxt"></span><button id="updGo"></button></div>
 <div id="offBar"></div>
@@ -705,7 +708,7 @@ if (IS_TOUCH) document.body.classList.add('touch');
 const IS_PHONE = IS_TOUCH || (navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
   || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 if (IS_PHONE) document.body.classList.add('touch');
-const BUILD = '2026-12-06c';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
+const BUILD = '2026-12-10a';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
 const MAC_HELP = {
   de: '<tr><td>Trackpad</td><td>Zwei Finger wischen = verschieben · auseinanderziehen = zoomen</td></tr><tr><td><kbd>Ctrl</kbd>+Klick</td><td>Wie Rechtsklick (Menü)</td></tr>',
   en: '<tr><td>Trackpad</td><td>Two-finger swipe = move · pinch = zoom</td></tr><tr><td><kbd>Ctrl</kbd>+click</td><td>Same as right-click (menu)</td></tr>' };
@@ -2158,8 +2161,10 @@ const PEN_ICONS = { pen: '✏️', brush: '🖌️', quill: '🪶', shape: '🔷
 function updatePenMini() {
   const b = $('bPenMini'); if (!b) return;
   b.classList.toggle('on', penMode);
-  b.innerHTML = !penMode ? '🖌️' : eraserOn ? '🧽'
+  b.innerHTML = !penMode ? '🖌️'
     : `${PEN_ICONS[penTool] || '✏️'}<span class="pdot" style="background:${PEN[penColor] || penColor}"></span>`;
+  b.classList.toggle('on', penMode && !eraserOn);
+  $('bEraseMini').classList.toggle('on', penMode && eraserOn);
   $('bSelMini').classList.toggle('on', selMode);
 }
 function openPenMenu() {
@@ -2175,10 +2180,11 @@ function openPenMenu() {
     h += tile('pw:' + v, `<span class="pwl" style="height:${Math.max(1.5, v * 1.6)}px"></span><span>${k}</span>`, v === penWidth);
   h += tile('undo', `<span class="mi">↶</span><span>${t('menuUndo').replace(/^\S+\s+/, '')}</span>`);
   h += tile('penoff', `<span class="mi">✕</span><span>${t('penOff')}</span>`);
+  const keep = menuCtx && menuCtx.pen && menu.classList.contains('show'), st = menu.scrollTop;   // offen lassen = nur neu zeichnen
   menu.innerHTML = h;
-  menuCtx = { id: null, at: { x: 0, y: 0 }, t0: Date.now() };
+  menuCtx = { id: null, at: { x: 0, y: 0 }, t0: keep ? menuCtx.t0 : Date.now(), pen: true };
   menu.style.gridAutoRows = ''; menu.style.left = menu.style.top = '';
-  menu.classList.add('big', 'show'); menu.scrollTop = 0;
+  menu.classList.add('big', 'show'); menu.scrollTop = keep ? st : 0;
 }
 function penMenuAct(a) {        // true = war eine Stift-Kachel
   const [k, v] = a.split(':');
@@ -2210,12 +2216,18 @@ function setSelMode(on) {
   if (on) { setStatus(t('selModeOn'), true); statusTimer = setTimeout(() => $('status').textContent = '', 3500); } else setStatus('');
 }
 $('bSelMini').onclick = () => setSelMode(!selMode);
+$('bEraseMini').onclick = () => { if (!penMode) return; eraserOn = !eraserOn; renderPenbar(); updateErase(); updatePenMini(); };
+$('bPenDone').onclick = () => setPen(false);
 menu.addEventListener('click', e => {
   const btn = e.target.closest('button');
   if (!menuCtx || Date.now() - menuCtx.t0 < 300) return;   // Loslassen nach langem Drücken ist kein Klick
   if (!btn) { if (menu.classList.contains('big') && e.target === menu) closeMenu(); return; }   // freie Fläche = schließen
   if (btn.dataset.m === 'close') { closeMenu(); return; }
   const { id, at } = menuCtx, it = id && byId(id), a = btn.dataset.m;
+  if (menuCtx.pen && a !== 'penoff') {   // Stift-Menü bleibt offen, bis ✕ gedrückt wird
+    if (a === 'undo') undo(); else penMenuAct(a);
+    openPenMenu(); return;
+  }
   closeMenu();
   if (penMenuAct(a)) return;
   if (a === 'link') editLink(id);
