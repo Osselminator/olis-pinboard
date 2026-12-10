@@ -332,8 +332,8 @@
     box-shadow:0 4px 16px rgba(0,0,0,.16); display:flex; align-items:center; justify-content:center; gap:.2em; }
   body.touch #fab #bPenMini { width:auto; min-width:var(--fb); }
   body.touch #fab .fl { position:relative; }
-  /* Live-Anzeige als kleines Abzeichen an der ☰-Ecke – braucht keinen eigenen Platz in der Leiste */
-  body.touch #fab #bLiveMini { position:absolute; z-index:1; left:-5px; top:-5px; width:auto; min-width:0; height:auto; font-size:max(11px, calc(var(--fb) * .24)); padding:.15em .45em; border-radius:99px; white-space:nowrap; box-shadow:0 2px 6px rgba(0,0,0,.25); }
+  /* Live-Anzeige als eigener Knopf in der oberen Leiste neben ☰ (überdeckt nichts) */
+  body.touch #fab #bLiveMini { width:auto; min-width:0; padding:0 .5em; font-size:max(13px, calc(var(--fb) * .32)); white-space:nowrap; }
   body.touch #fab .selic { width:.92em; height:.92em; display:block; }
   body.touch #fab #bMenu, body.touch #fab #bUndoMini, body.touch #fab #bRedoMini, body.touch #fab #bPenDone { font-size:calc(var(--fb) * .74); font-weight:700; line-height:1; overflow:visible; }
   body.touch #fab #bLiveMini:empty { display:none; }
@@ -571,7 +571,7 @@ const I18N = {
       <tr><td><kbd>Strg</kbd>+<kbd>F</kbd></td><td>Suchen</td></tr>
     </table></section>
     <section><h4>Handy &amp; Tablet</h4><table>
-      <tr><td>☰ oben links</td><td>Menü mit allen Funktionen, Board wechseln, Suchen, Live; 🟢 am ☰ = wer online ist</td></tr>
+      <tr><td>☰ oben links</td><td>Menü mit allen Funktionen, Board wechseln, Suchen, Live; 🟢 neben ☰ = wer online ist</td></tr>
       <tr><td>🖌️ oben Mitte</td><td>Stift an + Stift-Menü (Werkzeug, Farbe, Stärke bzw. Deckkraft, Radierer); der Knopf zeigt Werkzeug und Farbe · lange drücken = Stift aus</td></tr>
       <tr><td>⬚ oben links</td><td>Auswählen: ein Finger ziehen = Rechteck, antippen = dazu/weg, ins Leere tippen = nichts mehr ausgewählt, zwei Finger = verschieben/zoomen · ⬚ nochmal = Ende</td></tr>
       <tr><td>Lange drücken</td><td>Menü mit allen Funktionen (auf einem Element: dessen Menü, wie Rechtsklick)</td></tr>
@@ -698,7 +698,7 @@ const I18N = {
       <tr><td><kbd>Ctrl</kbd>+<kbd>F</kbd></td><td>Search</td></tr>
     </table></section>
     <section><h4>Phone &amp; tablet</h4><table>
-      <tr><td>☰ top left</td><td>Menu with all functions, switch board, search, live; 🟢 on the ☰ = who is online</td></tr>
+      <tr><td>☰ top left</td><td>Menu with all functions, switch board, search, live; 🟢 next to ☰ = who is online</td></tr>
       <tr><td>🖌️ top centre</td><td>Pen on + pen menu (tool, colour, width or opacity, eraser); the button shows the current tool and colour · long press = pen off</td></tr>
       <tr><td>⬚ top left</td><td>Select mode: drag one finger = rectangle, tap = add/remove, tap empty = deselect all, two fingers = move/zoom · tap ⬚ again to end</td></tr>
       <tr><td>Long-press</td><td>Menu with all functions (on an item: its menu, like right-click)</td></tr>
