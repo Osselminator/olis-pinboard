@@ -101,7 +101,7 @@
   .pgrid .sw { width:20px; height:20px; margin:0; border-radius:50%; flex:none; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
   body.touch #ctx .pgrid .sw, body.touch #penbar .pgrid .sw { min-width:0; min-height:0; width:clamp(22px, 6vmin, 32px); height:clamp(22px, 6vmin, 32px); }
   #menu.big .pgrid { grid-column:1 / -1; justify-self:center; gap:min(1.2vw, 8px); padding:8px 0; }
-  #menu.big .pgrid .sw { width:min(8.4vw, 48px); height:min(8.4vw, 48px); border-radius:50%; padding:0; min-height:0; }
+  #menu.big .pgrid .sw { width:var(--sw, min(8.4vw, 48px)); height:var(--sw, min(8.4vw, 48px)); border-radius:50%; padding:0; min-height:0; }
   #menu.big .pgrid .sw.on { border-width:3px; }
   #palPop { position:fixed; z-index:60; display:grid; grid-auto-flow:column; grid-template-rows:repeat(3, 26px); grid-auto-columns:26px; gap:6px; padding:7px;
     background:var(--ui); border-radius:14px; box-shadow:0 8px 28px rgba(0,0,0,.28); animation:palUp .16s ease-out; transform-origin:50% 100%; }
@@ -434,7 +434,7 @@
 <div id="penbar" class="group"></div>
 <button id="shapeOk" data-t="shapeOkT"></button>
 <div id="menu" class="group"></div>
-<div id="fab"><div class="row"><button id="bMenu" data-t="menuTitle">☰</button><button id="bLiveMini"></button></div><div class="row"><button id="bPenMini" data-t="penTitle">🖌️</button><button id="bEraseMini" class="ponly" data-t="eraserT">🧽</button><button id="bPenDone" class="ponly" data-t="penOff">✓</button></div><button id="bSelMini" data-t="selModeT">⬚</button></div>
+<div id="fab"><div class="row"><button id="bMenu" data-t="menuTitle">☰</button><button id="bLiveMini"></button></div><div class="row"><button id="bPenMini" data-t="penTitle">🖌️</button><button id="bEraseMini" data-t="eraserT">🧽</button><button id="bPenDone" class="ponly" data-t="penOff">✓</button></div><div class="row"><button id="bSelMini" data-t="selModeT">⬚</button><button id="bUndoMini" data-t="undoT">↶</button><button id="bRedoMini" data-t="redoT">↷</button></div></div>
 <div id="status"></div>
 <div id="updBar"><span id="updTxt"></span><button id="updGo"></button></div>
 <div id="offBar"></div>
@@ -722,7 +722,7 @@ if (IS_TOUCH) document.body.classList.add('touch');
 const IS_PHONE = IS_TOUCH || (navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
   || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 if (IS_PHONE) document.body.classList.add('touch');
-const BUILD = '2026-12-10b';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
+const BUILD = '2026-12-10d';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
 const MAC_HELP = {
   de: '<tr><td>Trackpad</td><td>Zwei Finger wischen = verschieben · auseinanderziehen = zoomen</td></tr><tr><td><kbd>Ctrl</kbd>+Klick</td><td>Wie Rechtsklick (Menü)</td></tr>',
   en: '<tr><td>Trackpad</td><td>Two-finger swipe = move · pinch = zoom</td></tr><tr><td><kbd>Ctrl</kbd>+click</td><td>Same as right-click (menu)</td></tr>' };
@@ -791,6 +791,10 @@ function openPal(main) {
     [...grp.children].forEach((b, i) => { const c = b.cloneNode(true); c.dataset.i = i; pop.appendChild(c); });
   } else {
     const fam = PEN_FAM[+main.dataset.fam], cur = swKey(main), on = main.classList.contains('on');
+    if (main.closest('#menu.big')) {   // Stift-Menü: Stufen so groß wie der Kreis selbst
+      const s = Math.round(Math.min(main.offsetWidth, (innerHeight - 40) / 3.4));
+      pop.style.gridTemplateRows = `repeat(3, ${s}px)`; pop.style.gridAutoColumns = s + 'px';
+    }
     pop.innerHTML = [...fam].reverse().map(([k, v]) => `<button class="sw${on && k === cur ? ' on' : ''}" data-k="${k}" style="background:${v}"></button>`).join('');
   }
   document.body.appendChild(pop);
@@ -2130,7 +2134,7 @@ async function editLink(id) {
 
 const menu = $('menu');
 let menuCtx = null;
-function closeMenu() { menu.classList.remove('show'); menuCtx = null; }
+function closeMenu() { menu.classList.remove('show'); menuCtx = null; menu.style.gridTemplateRows = ''; }
 function openMenu(id, cx, cy, big = false, only = '') {   // only = 'layer': nur die Ebenen-Befehle      // big = per Finger geöffnet → bildschirmfüllend
   const it = id ? byId(id) : null;
   if (it && !sel.has(id)) { sel = new Set([id]); selLink = null; render(); }
@@ -2177,7 +2181,7 @@ function openMenu(id, cx, cy, big = false, only = '') {   // only = 'layer': nur
   menu.classList.toggle('big', big);
   menu.classList.add('show');
   const r = menu.getBoundingClientRect();
-  menu.style.gridAutoRows = '';
+  menu.style.gridAutoRows = ''; menu.style.gridTemplateRows = '';
   if (big) {
     menu.style.left = menu.style.top = ''; menu.scrollTop = 0;
     // wenige Kacheln (z.B. Menü einer Notiz): nicht über die ganze Höhe strecken
@@ -2227,7 +2231,37 @@ function openPenMenu() {
   menuCtx = { id: null, at: { x: 0, y: 0 }, t0: keep ? menuCtx.t0 : Date.now(), pen: true };
   menu.style.gridAutoRows = ''; menu.style.left = menu.style.top = '';
   menu.classList.add('big', 'show'); menu.scrollTop = keep ? st : 0;
+  sizePenPal();
 }
+/* Farbkreise im Stift-Menü so groß wie das Gerät erlaubt: misst Breite/Höhe des Bildschirms und wählt
+   9 in einer Reihe, 5+4 oder 3×3 – je nachdem, wo die Kreise am größten werden. Die Palette bekommt bis zu 40 % der Höhe. */
+const PAL_MAX = 120;
+function sizePenPal() {
+  const g = menu.querySelector(':scope > .pgrid');
+  if (!g || !menu.classList.contains('show') || !menuCtx?.pen) return;
+  const cs = getComputedStyle(menu), padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight),
+        padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom), gap = parseFloat(cs.rowGap) || 8;
+  const head = menu.querySelector(':scope > .mhead'), headH = head ? head.offsetHeight : 0;
+  const W = menu.clientWidth - padX, H = menu.clientHeight - padY - headH;
+  const cols = cs.gridTemplateColumns.split(' ').length;
+  const kids = [...menu.children].filter(el => el !== head), at = kids.indexOf(g);
+  const before = Math.ceil(at / cols), after = Math.ceil((kids.length - at - 1) / cols), tileRows = before + after;
+  const sg = Math.max(6, Math.min(W, H) * 0.018);                 // Abstand zwischen den Kreisen
+  const budget = Math.min(H * 0.4, H - tileRows * Math.max(48, H * 0.07) - (tileRows + 1) * gap);   // Kacheln bleiben antippbar
+  let best = { s: 0 };
+  for (const c of [9, 5, 3]) {
+    const r = Math.ceil(PEN_FAM.length / c);
+    const s = Math.min((W - sg * (c - 1)) / c, (budget - sg * (r - 1) - 12) / r, PAL_MAX);
+    if (s > best.s + 2) best = { s, c, r };
+  }
+  const s = Math.max(28, Math.floor(best.s));
+  g.style.display = 'grid'; g.style.gridTemplateColumns = `repeat(${best.c}, ${s}px)`; g.style.gap = sg + 'px';
+  g.style.justifyContent = 'center'; g.style.alignContent = 'center';
+  g.style.setProperty('--sw', s + 'px');
+  const palH = best.r * s + (best.r - 1) * sg + 16;
+  menu.style.gridTemplateRows = `${head ? 'auto ' : ''}${before ? `repeat(${before}, minmax(0, 1fr)) ` : ''}${palH}px${after ? ` repeat(${after}, minmax(0, 1fr))` : ''}`;
+}
+addEventListener('resize', () => { closePal(); sizePenPal(); });   // Drehen / Fenstergröße: neu messen
 function penMenuAct(a) {        // true = war eine Stift-Kachel
   const [k, v] = a.split(':');
   if (k === 'pt') { eraserOn = false; if (v !== penTool) cancelShape(); penTool = v; }
@@ -2258,7 +2292,12 @@ function setSelMode(on) {
   if (on) { setStatus(t('selModeOn'), true); statusTimer = setTimeout(() => $('status').textContent = '', 3500); } else setStatus('');
 }
 $('bSelMini').onclick = () => setSelMode(!selMode);
-$('bEraseMini').onclick = () => { if (!penMode) return; eraserOn = !eraserOn; renderPenbar(); updateErase(); updatePenMini(); };
+$('bEraseMini').onclick = () => {   // immer sichtbar: außerhalb des Stifts schaltet es Stift + Radierer ein
+  if (!penMode) { setPen(true); eraserOn = true; } else eraserOn = !eraserOn;
+  renderPenbar(); updateErase(); updatePenMini();
+};
+$('bUndoMini').onclick = () => undo();
+$('bRedoMini').onclick = () => redo();
 $('bPenDone').onclick = () => setPen(false);
 menu.addEventListener('click', e => {
   const btn = e.target.closest('button');
