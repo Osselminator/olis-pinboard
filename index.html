@@ -348,8 +348,6 @@
   body.touch #ctx.rows { flex-direction:column; align-items:flex-start; gap:clamp(4px, 1.2vmin, 8px); }
   body.touch #ctx .crow { display:flex; align-items:center; gap:2px; flex:none; }
   body.touch #ctx .crow > * { flex:none; }
-  #ctx .deselbtn { font-weight:700; }
-  body.touch #ctx .deselbtn { position:sticky; left:0; z-index:2; background:var(--ui); box-shadow:6px 0 10px -4px rgba(0,0,0,.35); }   /* ✕ bleibt beim Seitwärts-Schieben immer sichtbar */
   body.touch #ctx .crow > .sep:first-child, body.touch #ctx .crow > .sep:last-child { display:none; }
   body.touch #ctx button, body.touch #penbar button { font-size:clamp(26px, 8vmin, 46px); min-height:clamp(64px, 18vmin, 110px); min-width:clamp(64px, 18vmin, 110px); }
   body.touch #ctx .pgrid .sw, body.touch #penbar .pgrid .sw { width:clamp(44px, 12vmin, 64px); height:clamp(44px, 12vmin, 64px); }
@@ -518,7 +516,7 @@ const I18N = {
     importFail:'Die Datei konnte nicht gelesen werden.', importFailSub:'Ist das ein exportiertes Pinboard (.json)?',
     colorT:'Farbe', fsT:'Schriftgröße', tcT:'Schriftfarbe', boldT:'Fett (Strg+B)', tc_auto:'Standard', tc_red:'Rot', tc_blue:'Blau', tc_green:'Grün', tc_purple:'Lila', grid:'▦ Raster', gridT:'Im Raster anordnen', bycolor:'🎨 Nach Farbe', bycolorT:'Nach Farben in Spalten sortieren',
     wrap:'▭ Rahmen drum', wrapT:'Rahmen um die Auswahl legen', front:'⬆ Vorne', frontT:'Nach vorne holen', dupT:'Duplizieren (Strg+D)',
-    delSel:'🗑 Löschen', delSelT:'Löschen (Entf)', deselT:'Auswahl aufheben (Esc)', link:'Verbindung', strokeColorT:'Strichfarbe', strokeWT:'Strichstärke',
+    delSel:'🗑 Löschen', delSelT:'Löschen (Entf)', link:'Verbindung', strokeColorT:'Strichfarbe', strokeWT:'Strichstärke',
     penTitle:'✏️ Stift', tool_pen:'Stift – gleichmäßiger Strich', tool_brush:'Tuschepinsel – langsam = dick, schnell = dünn, spitze Enden', tool_quill:'Feder – dick oder dünn je nach Zugrichtung', penColorT:'Stiftfarbe', holdShadesT:'gedrückt halten = hell/dunkel', eraser:'🧽 Radierer', eraserT:'Radierer – oder Strg gedrückt halten', done:'Fertig (Esc)', shapeOk:'✓ Form fertig', cutOk:'✓ Ausschneiden', shapeOkT:'Form schließen und füllen (Enter)',
     dlgNew:'Name des neuen Boards', dlgRename:'Board umbenennen', dlgDel:'Board „{name}“ wirklich löschen?',
     dlgDelSub:'Das kann nicht rückgängig gemacht werden. Tipp: vorher exportieren.',
@@ -542,7 +540,7 @@ const I18N = {
     </table></section>
     <section><h4>Auswählen &amp; Anordnen</h4><table>
       <tr><td>Ziehen (leer)</td><td>Auswahlrechteck</td></tr>
-      <tr><td><kbd>Shift</kbd>+Klick</td><td>Mehrfachauswahl</td></tr>
+      <tr><td><kbd>Shift</kbd>/<kbd>Strg</kbd>+Klick</td><td>Mehrfachauswahl: dazu nehmen bzw. wieder abwählen · <kbd>Strg</kbd>+Rechteck ziehen = alles darin abwählen</td></tr>
       <tr><td><kbd>Alt</kbd> beim Ziehen</td><td>Ohne Raster</td></tr>
       <tr><td>Pfeiltasten</td><td>Auswahl verschieben</td></tr>
       <tr><td>Rahmen am Titel ziehen</td><td>Bewegt alles, was drin liegt</td></tr>
@@ -645,7 +643,7 @@ const I18N = {
     importFail:'The file could not be read.', importFailSub:'Is it an exported pinboard (.json)?',
     colorT:'Colour', fsT:'Font size', tcT:'Text colour', boldT:'Bold (Ctrl+B)', tc_auto:'Default', tc_red:'Red', tc_blue:'Blue', tc_green:'Green', tc_purple:'Purple', grid:'▦ Grid', gridT:'Arrange in a grid', bycolor:'🎨 By colour', bycolorT:'Sort into columns by colour',
     wrap:'▭ Wrap in frame', wrapT:'Put a frame around the selection', front:'⬆ Front', frontT:'Bring to front', dupT:'Duplicate (Ctrl+D)',
-    delSel:'🗑 Delete', delSelT:'Delete (Del)', deselT:'Deselect (Esc)', link:'Connection', strokeColorT:'Stroke colour', strokeWT:'Stroke width',
+    delSel:'🗑 Delete', delSelT:'Delete (Del)', link:'Connection', strokeColorT:'Stroke colour', strokeWT:'Stroke width',
     penTitle:'✏️ Pen', tool_pen:'Pen – even line', tool_brush:'Ink brush – slow = thick, fast = thin, tapered ends', tool_quill:'Quill – thick or thin depending on direction', penColorT:'Pen colour', holdShadesT:'hold for light/dark', eraser:'🧽 Eraser', eraserT:'Eraser – or hold Ctrl', done:'Done (Esc)', shapeOk:'✓ Finish shape', cutOk:'✓ Cut out', shapeOkT:'Close and fill the shape (Enter)',
     dlgNew:'Name of the new board', dlgRename:'Rename board', dlgDel:'Really delete board “{name}”?',
     dlgDelSub:'This cannot be undone. Tip: export it first.',
@@ -669,7 +667,7 @@ const I18N = {
     </table></section>
     <section><h4>Select &amp; arrange</h4><table>
       <tr><td>Drag (empty)</td><td>Selection box</td></tr>
-      <tr><td><kbd>Shift</kbd>+click</td><td>Multi-select</td></tr>
+      <tr><td><kbd>Shift</kbd>/<kbd>Ctrl</kbd>+click</td><td>Multi-select: add or deselect · <kbd>Ctrl</kbd>+drag a rectangle = deselect everything inside</td></tr>
       <tr><td><kbd>Alt</kbd> while dragging</td><td>No grid snapping</td></tr>
       <tr><td>Arrow keys</td><td>Nudge selection</td></tr>
       <tr><td>Drag a frame by its title</td><td>Moves everything inside it</td></tr>
@@ -739,7 +737,7 @@ if (IS_TOUCH) document.body.classList.add('touch');
 const IS_PHONE = IS_TOUCH || (navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
   || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 if (IS_PHONE) document.body.classList.add('touch');
-const BUILD = '2026-12-11a';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
+const BUILD = '2026-12-11c';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
 const MAC_HELP = {
   de: '<tr><td>Trackpad</td><td>Zwei Finger wischen = verschieben · auseinanderziehen = zoomen</td></tr><tr><td><kbd>Ctrl</kbd>+Klick</td><td>Wie Rechtsklick (Menü)</td></tr>',
   en: '<tr><td>Trackpad</td><td>Two-finger swipe = move · pinch = zoom</td></tr><tr><td><kbd>Ctrl</kbd>+click</td><td>Same as right-click (menu)</td></tr>' };
@@ -2041,7 +2039,7 @@ function updateCtx() {
   const sig = items.map(i => i.id + i.color + i.fs + i.sw + i.tc + i.bold + !!i.url).join() + '|' + selLink + '|' + editing;
   if (sig === ctxSig) return; ctxSig = sig;
   if (!items.length && !selLink) { ctx.classList.remove('show'); return; }
-  let h = `<button class="deselbtn" data-act="desel" title="${t('deselT')}">✕</button>`;
+  let h = '';
   if (items.length && items.every(i => i.type === 'draw')) {
     h += penGrid('data-act="pen" data-v', k => items.every(i => i.color === k), t('strokeColorT'));
     h += '<span class="sep"></span>' + CTX_BR;
@@ -2100,7 +2098,6 @@ ctx.addEventListener('pointerdown', e => e.preventDefault()); // Fokus beim Bear
 ctx.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const a = b.dataset.act, v = b.dataset.v;
-  if (a === 'desel') { if (editing) stopEdit(); sel.clear(); selLink = null; render(); return; }   // ✕ = nichts mehr ausgewählt
   if (editing && (a === 'bold' || a === 'tc') && applyInline(a === 'bold' ? 'b' : 'c', v)) return;
   if (editing && a !== 'color' && a !== 'fs') stopEdit();
   if (a === 'pen') setStroke(v, 0);
@@ -2440,26 +2437,28 @@ viewport.addEventListener('pointerdown', e => {
       drag = { mode: 'link', from: id, cx: null, cy: null };
     } else {
       const wasSel = sel.has(id);
-      if (e.shiftKey) { wasSel ? sel.delete(id) : sel.add(id); }
+      const tog = e.shiftKey || (IS_MAC ? e.metaKey : e.ctrlKey);   // Shift- oder Strg-Klick (Mac: Cmd) = dazu / wieder abwählen
+      if (tog) { wasSel ? sel.delete(id) : sel.add(id); }
       else if (selMode) { if (!wasSel) sel.add(id); }   // Handy-Auswahl: antippen = dazu (weg beim Loslassen ohne Ziehen)
       else if (!wasSel) sel = new Set([id]);
       const moving = new Set(sel);
       for (const sid of sel) { const s = byId(sid);
         if (s && s.type === 'frame') for (const o of board.items) if (o.type !== 'frame' && insideFrame(o, s)) moving.add(o.id); }
-      drag = { mode: 'move', id, wasSel, shift: e.shiftKey || selMode, selTog: selMode && !e.shiftKey && wasSel, sx: p.x, sy: p.y, moved: false,
+      drag = { mode: 'move', id, wasSel, shift: tog || selMode, selTog: selMode && !tog && wasSel, sx: p.x, sy: p.y, moved: false,
         orig: [...moving].map(m => { const o = byId(m); return { it: o, x: o.x, y: o.y }; }) };
     }
     render(); return;
   }
   // leere Fläche → Auswahlrechteck
-  if (!e.shiftKey && !selMode) sel.clear();
+  const boxSub = !e.shiftKey && (IS_MAC ? e.metaKey : e.ctrlKey);   // Strg-Rechteck (Mac: Cmd) = aus der Auswahl herausnehmen
+  if (!e.shiftKey && !selMode && !boxSub) sel.clear();
   selLink = null;
   if (e.pointerType === 'touch' && !selMode) {                 // Finger auf leerer Fläche → Board verschieben
     cancelAnimationFrame(viewAnim);
     drag = { mode: 'pan', sx: e.clientX, sy: e.clientY, vx: board.view.x, vy: board.view.y, button: 0 };
     render(); return;
   }
-  drag = { mode: 'box', sx: p.x, sy: p.y, cx0: e.clientX, cy0: e.clientY, base: new Set(sel), tapClear: selMode };   // Handy-Auswahl: Rechteck kommt dazu, Tippen ins Leere = alles abwählen
+  drag = { mode: 'box', sx: p.x, sy: p.y, cx0: e.clientX, cy0: e.clientY, base: new Set(sel), tapClear: selMode, sub: boxSub };   // Handy-Auswahl: Rechteck kommt dazu, Tippen ins Leere = alles abwählen
   render();
 });
 
@@ -2526,7 +2525,7 @@ viewport.addEventListener('pointermove', e => {
       const hitIt = it.type === 'frame'
         ? it.x >= r.x1 && it.y >= r.y1 && it.x + it.w <= r.x2 && it.y + it.h <= r.y2
         : it.x < r.x2 && it.x + it.w > r.x1 && it.y < r.y2 && it.y + it.h > r.y1;
-      if (hitIt) sel.add(it.id);
+      if (hitIt) drag.sub ? sel.delete(it.id) : sel.add(it.id);
     }
     render();
   }
