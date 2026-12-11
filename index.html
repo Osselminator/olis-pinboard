@@ -160,6 +160,7 @@
   .draw .ink { fill:none; stroke-linecap:round; stroke-linejoin:round; }
   .draw .hitp { fill:none; stroke:transparent; stroke-linecap:round; pointer-events:stroke; cursor:move; vector-effect:non-scaling-stroke; }
   .draw.grp .hitp { stroke-width:12px; }
+  body.touch .draw .hitp:not(.area) { stroke-width:34px; }   /* Handy: Striche lassen sich mit dem Finger treffen */
   .draw .hitp.area { fill:transparent; pointer-events:all; }
   #shapeStart { fill:var(--ui); stroke:var(--accent); display:none; }
   #shapeStart.near { fill:var(--accent); }
@@ -737,7 +738,7 @@ if (IS_TOUCH) document.body.classList.add('touch');
 const IS_PHONE = IS_TOUCH || (navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
   || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 if (IS_PHONE) document.body.classList.add('touch');
-const BUILD = '2026-12-11c';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
+const BUILD = '2026-12-11d';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
 const MAC_HELP = {
   de: '<tr><td>Trackpad</td><td>Zwei Finger wischen = verschieben · auseinanderziehen = zoomen</td></tr><tr><td><kbd>Ctrl</kbd>+Klick</td><td>Wie Rechtsklick (Menü)</td></tr>',
   en: '<tr><td>Trackpad</td><td>Two-finger swipe = move · pinch = zoom</td></tr><tr><td><kbd>Ctrl</kbd>+click</td><td>Same as right-click (menu)</td></tr>' };
@@ -2444,7 +2445,7 @@ viewport.addEventListener('pointerdown', e => {
       const moving = new Set(sel);
       for (const sid of sel) { const s = byId(sid);
         if (s && s.type === 'frame') for (const o of board.items) if (o.type !== 'frame' && insideFrame(o, s)) moving.add(o.id); }
-      drag = { mode: 'move', id, wasSel, shift: tog || selMode, selTog: selMode && !tog && wasSel, sx: p.x, sy: p.y, moved: false,
+      drag = { mode: 'move', id, wasSel, touch: e.pointerType === 'touch', shift: tog || selMode, selTog: selMode && !tog && wasSel, sx: p.x, sy: p.y, moved: false,
         orig: [...moving].map(m => { const o = byId(m); return { it: o, x: o.x, y: o.y }; }) };
     }
     render(); return;
@@ -2479,7 +2480,7 @@ viewport.addEventListener('pointermove', e => {
     board.view.x = drag.vx + e.clientX - drag.sx; board.view.y = drag.vy + e.clientY - drag.sy; applyView();
   } else if (drag.mode === 'move') {
     let dx = p.x - drag.sx, dy = p.y - drag.sy;
-    if (!drag.moved && Math.hypot(dx, dy) * board.view.z < 3) return;
+    if (!drag.moved && Math.hypot(dx, dy) * board.view.z < (drag.touch ? TAP_MOVE : 3)) return;   // Finger wackelt beim Tippen – erst ab 10 px ist es Verschieben
     drag.moved = true;
     if (!e.altKey) { dx = snapV(dx); dy = snapV(dy); }
     for (const o of drag.orig) { o.it.x = o.x + dx; o.it.y = o.y + dy; }
