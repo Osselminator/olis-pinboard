@@ -738,7 +738,7 @@ if (IS_TOUCH) document.body.classList.add('touch');
 const IS_PHONE = IS_TOUCH || (navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
   || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 if (IS_PHONE) document.body.classList.add('touch');
-const BUILD = '2026-12-11d';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
+const BUILD = '2026-12-13a';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
 const MAC_HELP = {
   de: '<tr><td>Trackpad</td><td>Zwei Finger wischen = verschieben · auseinanderziehen = zoomen</td></tr><tr><td><kbd>Ctrl</kbd>+Klick</td><td>Wie Rechtsklick (Menü)</td></tr>',
   en: '<tr><td>Trackpad</td><td>Two-finger swipe = move · pinch = zoom</td></tr><tr><td><kbd>Ctrl</kbd>+click</td><td>Same as right-click (menu)</td></tr>' };
@@ -2019,12 +2019,15 @@ function arrangeByColor() {
   commit(); render();
 }
 function wrapInFrame() {
-  const items = board.items.filter(i => sel.has(i.id) && i.type !== 'frame'); if (!items.length) return;
-  const x1 = Math.min(...items.map(i => i.x)), y1 = Math.min(...items.map(i => i.y));
-  const x2 = Math.max(...items.map(i => i.x + i.w)), y2 = Math.max(...items.map(i => i.y + i.h));
+  const items = board.items.filter(i => sel.has(i.id)); if (!items.some(i => i.type !== 'frame')) return;
+  const bx = items.map(rotBox);   // gedrehte Elemente: deren echte Hülle, sonst ragen sie heraus
+  const x1 = Math.min(...bx.map(b => b.x1)), y1 = Math.min(...bx.map(b => b.y1));
+  const x2 = Math.max(...bx.map(b => b.x2)), y2 = Math.max(...bx.map(b => b.y2));
+  const fx = snapV(x1 - 30), fy = snapV(y1 - 70);
   const f = { id: uid(), type: 'frame', color: 'gray', fs: 16, text: t('newFrame'),
-    x: snapV(x1 - 30), y: snapV(y1 - 70), w: snapV(x2 - x1 + 60), h: snapV(y2 - y1 + 100) };
-  board.items.unshift(f);
+    x: fx, y: fy, w: Math.max(snapV(x2 + 30) - fx, x2 + 20 - fx), h: Math.max(snapV(y2 + 30) - fy, y2 + 20 - fy) };
+  // direkt unter das unterste ausgewählte Element – nicht ganz nach hinten, sonst verschwindet er hinter einem Rahmen, in dem die Sachen schon liegen
+  board.items.splice(Math.min(...items.map(i => board.items.indexOf(i))), 0, f);
   sel = new Set([f.id]);
   commit(); render(); startEdit(f.id);
   const c = els.get(f.id).firstChild; const r = document.createRange(); r.selectNodeContents(c);
