@@ -738,7 +738,7 @@ if (IS_TOUCH) document.body.classList.add('touch');
 const IS_PHONE = IS_TOUCH || (navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
   || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 if (IS_PHONE) document.body.classList.add('touch');
-const BUILD = '2026-12-13a';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
+const BUILD = '2026-12-13b';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
 const MAC_HELP = {
   de: '<tr><td>Trackpad</td><td>Zwei Finger wischen = verschieben · auseinanderziehen = zoomen</td></tr><tr><td><kbd>Ctrl</kbd>+Klick</td><td>Wie Rechtsklick (Menü)</td></tr>',
   en: '<tr><td>Trackpad</td><td>Two-finger swipe = move · pinch = zoom</td></tr><tr><td><kbd>Ctrl</kbd>+click</td><td>Same as right-click (menu)</td></tr>' };
@@ -2018,6 +2018,10 @@ function arrangeByColor() {
   if (frame) { frame.w = Math.max(frame.w, snapV(48 + keys.length * (cw + gap) - gap)); frame.h = Math.max(frame.h, snapV(maxY - frame.y + 10)); }
   commit(); render();
 }
+// Rahmen-Werkzeug (Knopf, R, Menü): ist etwas ausgewählt, kommt der Rahmen darum herum – sonst ein leerer Rahmen
+function newFrame(at) {
+  if (board.items.some(i => sel.has(i.id) && i.type !== 'frame')) wrapInFrame(); else addItem('frame', at);
+}
 function wrapInFrame() {
   const items = board.items.filter(i => sel.has(i.id)); if (!items.some(i => i.type !== 'frame')) return;
   const bx = items.map(rotBox);   // gedrehte Elemente: deren echte Hülle, sonst ragen sie heraus
@@ -2352,7 +2356,7 @@ menu.addEventListener('click', e => {
   else if (a === 'fit') fitAll();
   else if (a === 'edit') startEdit(id);
   else if (a === 'text') { const n = addItem('text', at); startEdit(n.id); }
-  else if (a === 'frame') addItem('frame', at);
+  else if (a === 'frame') newFrame(at);
   else if (a === 'pen') { setPen(true); if (IS_PHONE) openPenMenu(); }
   else if (a === 'image') $('imgIn').click();
   else if (a === 'undo') undo();
@@ -2752,7 +2756,7 @@ window.addEventListener('keydown', e => {
   else if (k === 'n' || k === 'N') { const n = addItem('note', viewCenter()); startEdit(n.id); }
   else if (k === 't' || k === 'T') { const n = addItem('text', viewCenter()); startEdit(n.id); }
   else if (k === 'f' || k === 'F') frameSelected();
-  else if (k === 'r' || k === 'R') { addItem('frame', viewCenter()); }
+  else if (k === 'r' || k === 'R') { newFrame(viewCenter()); }
   else if (k === '0') fitAll();
   else if (k.startsWith('Arrow') && sel.size) {
     e.preventDefault();
@@ -2807,7 +2811,7 @@ $('bDel').onclick = async () => {
 };
 $('tNote').onclick = () => { const n = addItem('note', viewCenter()); startEdit(n.id); };
 $('tText').onclick = () => { const n = addItem('text', viewCenter()); startEdit(n.id); };
-$('tFrame').onclick = () => { setPen(false); addItem('frame', viewCenter()); };
+$('tFrame').onclick = () => { setPen(false); newFrame(viewCenter()); };
 $('tPen').onclick = () => setPen(!penMode);
 $('tImage').onclick = () => $('imgIn').click();
 $('imgIn').addEventListener('change', e => { addImages(e.target.files, viewCenter()); e.target.value = ''; });
