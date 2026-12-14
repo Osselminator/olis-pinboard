@@ -88,6 +88,20 @@
     opacity:0; cursor:crosshair; transition:opacity .12s; }
   .item:hover .ch, .item.sel .ch { opacity:.9; }
   .item.editing .ch, .item.editing .rz { display:none; }
+  /* Schloss rechts über dem Größen-Griff: gesperrt = nicht verschieben, skalieren, drehen, löschen */
+  .lk { position:absolute; right:-11px; bottom:20px; width:20px; height:20px; padding:2px; box-sizing:border-box;
+    background:#fff; border:2px solid var(--accent); border-radius:6px; color:var(--accent); cursor:pointer;
+    display:none; pointer-events:auto; z-index:3; }
+  .lk svg { display:block; width:100%; height:100%; pointer-events:none; }
+  .item.sel .lk { display:block; }
+  .item.editing .lk { display:none; }
+  .item.locked .lk { background:var(--accent); color:#fff; }
+  .lk .shc, .item.locked .lk .sho { display:none; }
+  .item.locked .lk .shc { display:inline; }
+  .item.locked .rz, .item.locked .rot, .item.locked .ch { display:none !important; }
+  .item.locked, .item.locked .content, .frame.locked .content { cursor:default; }
+  body.dark .lk { background:var(--bg); }
+  body.dark .item.locked .lk { background:var(--accent); }
 
   #selbox { position:fixed; border:1px solid var(--accent); background:rgba(59,108,255,.08);
     display:none; pointer-events:none; z-index:15; }
@@ -303,6 +317,7 @@
     .rz { width:22px; height:22px; right:-12px; bottom:-12px; }
     .rot { width:24px; height:24px; margin-left:-12px; top:-46px; }
     .rot::after { top:22px; height:22px; }
+    .lk { width:30px; height:30px; padding:4px; right:-16px; bottom:24px; border-radius:8px; }
   }
   @media (max-width:760px) {
     #toolbar { left:6px; right:6px; top:6px; gap:5px; }
@@ -479,7 +494,7 @@ const I18N = {
     image:'🖼 Bild', imageT:'Bild einfügen – oder aufs Board ziehen / mit Strg+V einfügen', imageAdded:'{n} Bild(er) eingefügt',
     imageFail:'Bild konnte nicht gelesen werden',
     linkBtnT:'Link setzen (Strg+K)', menuAddLink:'🔗 Link hinzufügen…', menuEditLink:'🔗 Link ändern…',
-    menuOpenLink:'↗ Link öffnen', menuRemoveLink:'✕ Link entfernen', menuDup:'⧉ Duplizieren', menuNewNote:'🟨 Neue Notiz hier', menuTitle:'Menü', menuEdit:'✎ Text bearbeiten', menuText:'𝐓 Text hier', menuFrame:'▭ Rahmen hier', menuPen:'✏️ Zeichnen', menuImage:'🖼 Bild einfügen', menuUndo:'↶ Rückgängig', menuRedo:'↷ Wiederholen', menuPdf:'📄 Als PDF speichern', menuLive:'📡 Live / Teilen', menuHelp:'❔ Hilfe', savedAs:'Gespeichert: {name}', shareFail:'Teilen ging nicht ({why}) – Datei wurde heruntergeladen', shareFailSub:'Bitte mach einen Screenshot davon für Claude', shareLink:'Link teilen', guest:'Gast', updNew:'Neue Version verfügbar', updReload:'Neu laden', migrateQ:'„{name}“ hat noch einen alten Link', migrateSub:'Ältere Live-Boards hängen am ersten Namen – darum bleibt ihr Link auch nach dem Umbenennen gleich. Umstellen gibt dem Board einen festen Code und einen neuen Link. Alle, die verbunden sind oder es später öffnen, ziehen automatisch mit; das Passwort bleibt gleich.', migrateOk:'Auf neuen Link umstellen', migrateLater:'Später', migratePw:'Passwort von „{name}“ zur Bestätigung', migratePwWrong:'Das ist nicht das Passwort dieses Boards.', migrateWait:'Bilder laden noch – gleich nochmal versuchen', migrated:'Umgestellt – ab jetzt gilt der neue Link', liveMoved:'„{name}“ hat einen neuen Link – automatisch umgestellt', liveStartQ:'Live: „{name}“', liveStartSub:'Teilen: Dieses Board kommt ins Netz, du bekommst einen Link und vergibst ein Passwort. Wer beides hat, arbeitet mit.\nBeitreten: Du hast einen Link bekommen – das Board kommt als eigenes Board dazu, dein offenes Board bleibt, wie es ist.', liveShareThis:'Dieses Board teilen', liveJoinOther:'Einem Board beitreten', liveJoinPaste:'Link zum Live-Board', liveJoinPasteSub:'Füge den Link ein, den du bekommen hast. (Ältere Boards: deren Name geht auch.)', dlgLivePwShare:'Passwort für „{name}“', dlgLivePwJoin:'Passwort für das Live-Board', dlgLivePwJoinSub:'Das Passwort bekommst du von der Person, die das Board geteilt hat. Groß- und Kleinschreibung zählen.', liveNoBoard:'Kein Board mit diesem Passwort', liveNoBoardSub:'Das Passwort stimmt nicht ganz (Groß- und Kleinschreibung zählen) – oder der Link ist alt oder unvollständig.', liveBoardGeneric:'Live-Board', backupTag:'Backup', liveNew:'„{name}“ gibt es mit diesem Passwort noch nicht', liveNewSub:'Wolltest du einem Board beitreten? Dann stimmt das Passwort nicht ganz – Groß- und Kleinschreibung zählen. Mit einem falschen Passwort landest du in einem anderen, leeren Board.', liveNewOk:'Neu anlegen', liveNewRetry:'Passwort nochmal', liveCode:'Board-Code: {code} – bei allen gleich = ihr seid im selben Board', tool_cut:'Ausschneiden – Punkte setzen wie bei der Fläche; was drin liegt, wird aus allen berührten Flächen herausgeschnitten (oder im Flächen-Werkzeug Strg halten)', pm_cut:'Ausschneiden', cutNone:'Keine Fläche berührt – nichts ausgeschnitten', layer:'⇅ Ebene', layerT:'Reihenfolge: nach vorn / nach hinten', layerFront:'⏫ Ganz nach vorn', layerUp:'🔼 Eine Ebene nach vorn', layerDown:'🔽 Eine Ebene nach hinten', layerBack:'⏬ Ganz nach hinten', layerTop:'Liegt schon vorn – nichts Überlappendes darüber', layerBottom:'Liegt schon hinten – nichts Überlappendes darunter', kPgUp:'Bild↑', kPgDn:'Bild↓', kPgUp2:'Shift+Bild↑', kPgDn2:'Shift+Bild↓', pm_pen:'Stift', pm_brush:'Tusche', pm_quill:'Feder', pm_shape:'Fläche', penOff:'Stift aus', penBack:'Zurück zum Zeichnen', selModeT:'Auswählen – Finger ziehen = Rechteck, antippen = dazu/weg', selModeOn:'Auswählen: Finger ziehen = Rechteck · antippen = dazu/weg · zwei Finger = verschieben', youTag:'du', tool_shape:'Fläche – Punkte setzen, ersten Punkt wieder antippen schließt und füllt (Enter = schließen, ⌫ = letzten Punkt weg, Esc = abbrechen)', opT:'Deckkraft – durchsichtig dunkelt ab wie ein Schatten', importSame:'Das Board „{name}“ gibt es schon', importSameSub:'Ersetzen: Das Board auf diesem Gerät bekommt den Stand aus der Datei. Beide behalten: Die Datei kommt als zweites Board dazu.', importReplace:'Ersetzen', importKeepBoth:'Beide behalten', importSameLive:'„{name}“ ist hier ein Live-Board', importSameLiveSub:'Live-Boards werden nicht aus einer Datei überschrieben. Die Datei kommt als zweites Board dazu.', importReplaced:'Ersetzt mit dem Stand aus der Datei: {name}', saveOver:'In „{name}“ speichern?', saveOverSub:'Überschreibt die Datei, aus der du das Board geöffnet bzw. in die du es zuletzt gespeichert hast.', saveOverOk:'Überschreiben', saveAsNew:'Neue Datei …', savedOver:'Überschrieben: {name}', saveOverFail:'Überschreiben ging nicht ({why})', menuSearch:'🔍 Suchen', menuSearchOn:'🔍 „{q}“', menuSearchQ:'Suchen nach … (leer = alles zeigen)', menuSearchGo:'Suchen', menuDark:'🌙 Dunkel', menuLight:'☀️ Hell', menuLang:'🌐 English', menuNewBoard:'➕ Neues Board', menuRename:'✎ Umbenennen', menuDelBoard:'🗑 Board löschen', yourName:'Dein Name (sehen die anderen):', menuExport:'💾 Speichern / teilen', menuImport:'📂 Öffnen', menuGridOff:'▦ Raster aus', menuGridOn:'▦ Raster an', gridHide:'Raster aus – Elemente rasten dann nicht mehr ein', gridShow:'Raster an – Elemente rasten am Raster ein', menuAddCheck:'☑ Checkbox hinzufügen', menuGroup:'⛶ Gruppieren', menuUngroup:'⛶ Gruppe auflösen', menuUnrot:'⟲ Drehung zurücksetzen', group:'⛶ Gruppieren', groupT:'Skizzen und Bilder gruppieren (Strg+G)', ungroup:'⛶ Auflösen', ungroupT:'Gruppe auflösen (Strg+Shift+G)', groupNeed:'Mindestens zwei Skizzen oder Bilder auswählen', grouped:'{n} Teile gruppiert', menuRemoveCheck:'☐ Checkbox entfernen',
+    menuOpenLink:'↗ Link öffnen', menuRemoveLink:'✕ Link entfernen', menuDup:'⧉ Duplizieren', menuNewNote:'🟨 Neue Notiz hier', menuTitle:'Menü', menuEdit:'✎ Text bearbeiten', menuText:'𝐓 Text hier', menuFrame:'▭ Rahmen hier', menuPen:'✏️ Zeichnen', menuImage:'🖼 Bild einfügen', menuUndo:'↶ Rückgängig', menuRedo:'↷ Wiederholen', menuPdf:'📄 Als PDF speichern', menuLive:'📡 Live / Teilen', menuHelp:'❔ Hilfe', savedAs:'Gespeichert: {name}', shareFail:'Teilen ging nicht ({why}) – Datei wurde heruntergeladen', shareFailSub:'Bitte mach einen Screenshot davon für Claude', shareLink:'Link teilen', guest:'Gast', updNew:'Neue Version verfügbar', updReload:'Neu laden', migrateQ:'„{name}“ hat noch einen alten Link', migrateSub:'Ältere Live-Boards hängen am ersten Namen – darum bleibt ihr Link auch nach dem Umbenennen gleich. Umstellen gibt dem Board einen festen Code und einen neuen Link. Alle, die verbunden sind oder es später öffnen, ziehen automatisch mit; das Passwort bleibt gleich.', migrateOk:'Auf neuen Link umstellen', migrateLater:'Später', migratePw:'Passwort von „{name}“ zur Bestätigung', migratePwWrong:'Das ist nicht das Passwort dieses Boards.', migrateWait:'Bilder laden noch – gleich nochmal versuchen', migrated:'Umgestellt – ab jetzt gilt der neue Link', liveMoved:'„{name}“ hat einen neuen Link – automatisch umgestellt', liveStartQ:'Live: „{name}“', liveStartSub:'Teilen: Dieses Board kommt ins Netz, du bekommst einen Link und vergibst ein Passwort. Wer beides hat, arbeitet mit.\nBeitreten: Du hast einen Link bekommen – das Board kommt als eigenes Board dazu, dein offenes Board bleibt, wie es ist.', liveShareThis:'Dieses Board teilen', liveJoinOther:'Einem Board beitreten', liveJoinPaste:'Link zum Live-Board', liveJoinPasteSub:'Füge den Link ein, den du bekommen hast. (Ältere Boards: deren Name geht auch.)', dlgLivePwShare:'Passwort für „{name}“', dlgLivePwJoin:'Passwort für das Live-Board', dlgLivePwJoinSub:'Das Passwort bekommst du von der Person, die das Board geteilt hat. Groß- und Kleinschreibung zählen.', liveNoBoard:'Kein Board mit diesem Passwort', liveNoBoardSub:'Das Passwort stimmt nicht ganz (Groß- und Kleinschreibung zählen) – oder der Link ist alt oder unvollständig.', liveBoardGeneric:'Live-Board', backupTag:'Backup', liveNew:'„{name}“ gibt es mit diesem Passwort noch nicht', liveNewSub:'Wolltest du einem Board beitreten? Dann stimmt das Passwort nicht ganz – Groß- und Kleinschreibung zählen. Mit einem falschen Passwort landest du in einem anderen, leeren Board.', liveNewOk:'Neu anlegen', liveNewRetry:'Passwort nochmal', liveCode:'Board-Code: {code} – bei allen gleich = ihr seid im selben Board', tool_cut:'Ausschneiden – Punkte setzen wie bei der Fläche; was drin liegt, wird aus allen berührten Flächen herausgeschnitten (oder im Flächen-Werkzeug Strg halten)', pm_cut:'Ausschneiden', cutNone:'Keine Fläche berührt – nichts ausgeschnitten', layer:'⇅ Ebene', layerT:'Reihenfolge: nach vorn / nach hinten', layerFront:'⏫ Ganz nach vorn', layerUp:'🔼 Eine Ebene nach vorn', layerDown:'🔽 Eine Ebene nach hinten', layerBack:'⏬ Ganz nach hinten', layerTop:'Liegt schon vorn – nichts Überlappendes darüber', layerBottom:'Liegt schon hinten – nichts Überlappendes darunter', kPgUp:'Bild↑', kPgDn:'Bild↓', kPgUp2:'Shift+Bild↑', kPgDn2:'Shift+Bild↓', pm_pen:'Stift', pm_brush:'Tusche', pm_quill:'Feder', pm_shape:'Fläche', penOff:'Stift aus', penBack:'Zurück zum Zeichnen', selModeT:'Auswählen – Finger ziehen = Rechteck, antippen = dazu/weg', selModeOn:'Auswählen: Finger ziehen = Rechteck · antippen = dazu/weg · zwei Finger = verschieben', youTag:'du', tool_shape:'Fläche – Punkte setzen, ersten Punkt wieder antippen schließt und füllt (Enter = schließen, ⌫ = letzten Punkt weg, Esc = abbrechen)', opT:'Deckkraft – durchsichtig dunkelt ab wie ein Schatten', importSame:'Das Board „{name}“ gibt es schon', importSameSub:'Ersetzen: Das Board auf diesem Gerät bekommt den Stand aus der Datei. Beide behalten: Die Datei kommt als zweites Board dazu.', importReplace:'Ersetzen', importKeepBoth:'Beide behalten', importSameLive:'„{name}“ ist hier ein Live-Board', importSameLiveSub:'Live-Boards werden nicht aus einer Datei überschrieben. Die Datei kommt als zweites Board dazu.', importReplaced:'Ersetzt mit dem Stand aus der Datei: {name}', saveOver:'In „{name}“ speichern?', saveOverSub:'Überschreibt die Datei, aus der du das Board geöffnet bzw. in die du es zuletzt gespeichert hast.', saveOverOk:'Überschreiben', saveAsNew:'Neue Datei …', savedOver:'Überschrieben: {name}', saveOverFail:'Überschreiben ging nicht ({why})', menuSearch:'🔍 Suchen', menuSearchOn:'🔍 „{q}“', menuSearchQ:'Suchen nach … (leer = alles zeigen)', menuSearchGo:'Suchen', menuDark:'🌙 Dunkel', menuLight:'☀️ Hell', menuLang:'🌐 English', menuNewBoard:'➕ Neues Board', menuRename:'✎ Umbenennen', menuDelBoard:'🗑 Board löschen', yourName:'Dein Name (sehen die anderen):', menuExport:'💾 Speichern / teilen', menuImport:'📂 Öffnen', menuGridOff:'▦ Raster aus', menuGridOn:'▦ Raster an', gridHide:'Raster aus – Elemente rasten dann nicht mehr ein', gridShow:'Raster an – Elemente rasten am Raster ein', menuAddCheck:'☑ Checkbox hinzufügen', menuGroup:'⛶ Gruppieren', menuUngroup:'⛶ Gruppe auflösen', menuUnrot:'⟲ Drehung zurücksetzen', lockT:'Sperren – lässt sich dann nicht mehr verschieben, skalieren, drehen oder löschen', unlockT:'Gesperrt – klicken zum Entsperren', menuLock:'🔒 Sperren', menuUnlock:'🔓 Entsperren', group:'⛶ Gruppieren', groupT:'Skizzen und Bilder gruppieren (Strg+G)', ungroup:'⛶ Auflösen', ungroupT:'Gruppe auflösen (Strg+Shift+G)', groupNeed:'Mindestens zwei Skizzen oder Bilder auswählen', grouped:'{n} Teile gruppiert', menuRemoveCheck:'☐ Checkbox entfernen',
     kCtrl:'Strg', kDel:'Entf', dlgLink:'Wohin soll der Link führen?',
     dlgLinkSub:'Webadresse, Mail-Adresse oder Datei-Pfad – Enter bestätigt.', linkBad:'⚠ Das ist keine gültige Adresse', linkSet:'🔗 Link gesetzt', undoT:'Rückgängig (Strg+Z)', redoT:'Wiederholen (Strg+Y)', searchPh:'Suchen…',
     zoomOutT:'Herauszoomen', zoomT:'Auf 100 % setzen', zoomInT:'Hineinzoomen', fit:'⤢ Alles', fitT:'Alles zeigen (0)',
@@ -542,6 +557,7 @@ const I18N = {
     <section><h4>Auswählen &amp; Anordnen</h4><table>
       <tr><td>Ziehen (leer)</td><td>Auswahlrechteck</td></tr>
       <tr><td><kbd>Shift</kbd>/<kbd>Strg</kbd>+Klick</td><td>Mehrfachauswahl: dazu nehmen bzw. wieder abwählen · <kbd>Strg</kbd>+Rechteck ziehen = alles darin abwählen</td></tr>
+      <tr><td>🔒 rechts am Element</td><td>Sperren: Element bleibt fest liegen (nicht verschieben, skalieren, drehen, löschen), Ziehen darauf = Auswahlrechteck · nochmal klicken = entsperren</td></tr>
       <tr><td>▦ · <kbd>Alt</kbd> beim Ziehen</td><td>Raster an = Elemente rasten ein, Raster aus = frei · <kbd>Alt</kbd> = einmal ohne Einrasten</tr>
       <tr><td>Pfeiltasten</td><td>Auswahl verschieben</td></tr>
       <tr><td>Rahmen am Titel ziehen</td><td>Bewegt alles, was drin liegt</td></tr>
@@ -606,7 +622,7 @@ const I18N = {
     image:'🖼 Image', imageT:'Add an image – or drag it onto the board / paste with Ctrl+V', imageAdded:'{n} image(s) added',
     imageFail:'Could not read the image',
     linkBtnT:'Set link (Ctrl+K)', menuAddLink:'🔗 Add link…', menuEditLink:'🔗 Edit link…',
-    menuOpenLink:'↗ Open link', menuRemoveLink:'✕ Remove link', menuDup:'⧉ Duplicate', menuNewNote:'🟨 New note here', menuTitle:'Menu', menuEdit:'✎ Edit text', menuText:'𝐓 Text here', menuFrame:'▭ Frame here', menuPen:'✏️ Draw', menuImage:'🖼 Insert image', menuUndo:'↶ Undo', menuRedo:'↷ Redo', menuPdf:'📄 Save as PDF', menuLive:'📡 Live / share', menuHelp:'❔ Help', savedAs:'Saved: {name}', shareFail:'Sharing didn\'t work ({why}) – file was downloaded', shareFailSub:'Please take a screenshot of this for Claude', shareLink:'Share link', guest:'Guest', updNew:'New version available', updReload:'Reload', migrateQ:'“{name}” still has an old link', migrateSub:'Older live boards are tied to their first name – that is why the link stays the same after renaming. Switching gives the board a fixed code and a new link. Everyone connected now or opening it later follows automatically; the password stays the same.', migrateOk:'Switch to new link', migrateLater:'Later', migratePw:'Password of “{name}” to confirm', migratePwWrong:'That is not the password of this board.', migrateWait:'Images are still loading – try again in a moment', migrated:'Switched – the new link applies from now on', liveMoved:'“{name}” got a new link – switched automatically', liveStartQ:'Live: “{name}”', liveStartSub:'Share: this board goes online, you get a link and choose a password. Whoever has both can work on it.\nJoin: you got a link – the board is added as a board of its own, your open board stays as it is.', liveShareThis:'Share this board', liveJoinOther:'Join a board', liveJoinPaste:'Link to the live board', liveJoinPasteSub:'Paste the link you got. (Older boards: their name works too.)', dlgLivePwShare:'Password for “{name}”', dlgLivePwJoin:'Password for the live board', dlgLivePwJoinSub:'You get the password from the person who shared the board. Upper and lower case count.', liveNoBoard:'No board with this password', liveNoBoardSub:'The password is not quite right (upper and lower case count) – or the link is old or incomplete.', liveBoardGeneric:'Live board', backupTag:'backup', liveNew:'“{name}” doesn’t exist with this password yet', liveNewSub:'Did you want to join a board? Then the password isn’t quite right – upper and lower case count. With a wrong password you end up in a different, empty board.', liveNewOk:'Create new', liveNewRetry:'Password again', liveCode:'Board code: {code} – same for everyone = you are on the same board', tool_cut:'Cut out – place points like a shape; the inside is cut out of every shape it touches (or hold Ctrl in the shape tool)', pm_cut:'Cut out', cutNone:'No shape touched – nothing cut', layer:'⇅ Layer', layerT:'Order: bring forward / send backward', layerFront:'⏫ Bring to front', layerUp:'🔼 Bring forward', layerDown:'🔽 Send backward', layerBack:'⏬ Send to back', layerTop:'Already on top – nothing overlapping above', layerBottom:'Already at the back – nothing overlapping below', kPgUp:'PgUp', kPgDn:'PgDn', kPgUp2:'Shift+PgUp', kPgDn2:'Shift+PgDn', pm_pen:'Pen', pm_brush:'Ink', pm_quill:'Quill', pm_shape:'Shape', penOff:'Pen off', penBack:'Back to drawing', selModeT:'Select – drag a finger = rectangle, tap = add/remove', selModeOn:'Select: drag = rectangle · tap = add/remove · two fingers = move view', youTag:'you', tool_shape:'Shape – place points, tap the first point again to close and fill (Enter = close, ⌫ = remove last point, Esc = cancel)', opT:'Opacity – see-through darkens like a shadow', importSame:'The board “{name}” already exists', importSameSub:'Replace: the board on this device gets the content from the file. Keep both: the file is added as a second board.', importReplace:'Replace', importKeepBoth:'Keep both', importSameLive:'“{name}” is a live board here', importSameLiveSub:'Live boards are not overwritten from a file. The file is added as a second board.', importReplaced:'Replaced with the file content: {name}', saveOver:'Save to “{name}”?', saveOverSub:'Overwrites the file you opened this board from or last saved it to.', saveOverOk:'Overwrite', saveAsNew:'New file …', savedOver:'Overwritten: {name}', saveOverFail:'Overwriting failed ({why})', menuSearch:'🔍 Search', menuSearchOn:'🔍 “{q}”', menuSearchQ:'Search for … (empty = show all)', menuSearchGo:'Search', menuDark:'🌙 Dark', menuLight:'☀️ Light', menuLang:'🌐 Deutsch', menuNewBoard:'➕ New board', menuRename:'✎ Rename', menuDelBoard:'🗑 Delete board', yourName:'Your name (others see it):', menuExport:'💾 Save / share', menuImport:'📂 Open', menuGridOff:'▦ Grid off', menuGridOn:'▦ Grid on', gridHide:'Grid off – items stop snapping to it', gridShow:'Grid on – items snap to it', menuAddCheck:'☑ Add checkbox', menuGroup:'⛶ Group', menuUngroup:'⛶ Ungroup', menuUnrot:'⟲ Reset rotation', group:'⛶ Group', groupT:'Group drawings and images (Ctrl+G)', ungroup:'⛶ Ungroup', ungroupT:'Ungroup (Ctrl+Shift+G)', groupNeed:'Select at least two drawings or images', grouped:'{n} parts grouped', menuRemoveCheck:'☐ Remove checkbox',
+    menuOpenLink:'↗ Open link', menuRemoveLink:'✕ Remove link', menuDup:'⧉ Duplicate', menuNewNote:'🟨 New note here', menuTitle:'Menu', menuEdit:'✎ Edit text', menuText:'𝐓 Text here', menuFrame:'▭ Frame here', menuPen:'✏️ Draw', menuImage:'🖼 Insert image', menuUndo:'↶ Undo', menuRedo:'↷ Redo', menuPdf:'📄 Save as PDF', menuLive:'📡 Live / share', menuHelp:'❔ Help', savedAs:'Saved: {name}', shareFail:'Sharing didn\'t work ({why}) – file was downloaded', shareFailSub:'Please take a screenshot of this for Claude', shareLink:'Share link', guest:'Guest', updNew:'New version available', updReload:'Reload', migrateQ:'“{name}” still has an old link', migrateSub:'Older live boards are tied to their first name – that is why the link stays the same after renaming. Switching gives the board a fixed code and a new link. Everyone connected now or opening it later follows automatically; the password stays the same.', migrateOk:'Switch to new link', migrateLater:'Later', migratePw:'Password of “{name}” to confirm', migratePwWrong:'That is not the password of this board.', migrateWait:'Images are still loading – try again in a moment', migrated:'Switched – the new link applies from now on', liveMoved:'“{name}” got a new link – switched automatically', liveStartQ:'Live: “{name}”', liveStartSub:'Share: this board goes online, you get a link and choose a password. Whoever has both can work on it.\nJoin: you got a link – the board is added as a board of its own, your open board stays as it is.', liveShareThis:'Share this board', liveJoinOther:'Join a board', liveJoinPaste:'Link to the live board', liveJoinPasteSub:'Paste the link you got. (Older boards: their name works too.)', dlgLivePwShare:'Password for “{name}”', dlgLivePwJoin:'Password for the live board', dlgLivePwJoinSub:'You get the password from the person who shared the board. Upper and lower case count.', liveNoBoard:'No board with this password', liveNoBoardSub:'The password is not quite right (upper and lower case count) – or the link is old or incomplete.', liveBoardGeneric:'Live board', backupTag:'backup', liveNew:'“{name}” doesn’t exist with this password yet', liveNewSub:'Did you want to join a board? Then the password isn’t quite right – upper and lower case count. With a wrong password you end up in a different, empty board.', liveNewOk:'Create new', liveNewRetry:'Password again', liveCode:'Board code: {code} – same for everyone = you are on the same board', tool_cut:'Cut out – place points like a shape; the inside is cut out of every shape it touches (or hold Ctrl in the shape tool)', pm_cut:'Cut out', cutNone:'No shape touched – nothing cut', layer:'⇅ Layer', layerT:'Order: bring forward / send backward', layerFront:'⏫ Bring to front', layerUp:'🔼 Bring forward', layerDown:'🔽 Send backward', layerBack:'⏬ Send to back', layerTop:'Already on top – nothing overlapping above', layerBottom:'Already at the back – nothing overlapping below', kPgUp:'PgUp', kPgDn:'PgDn', kPgUp2:'Shift+PgUp', kPgDn2:'Shift+PgDn', pm_pen:'Pen', pm_brush:'Ink', pm_quill:'Quill', pm_shape:'Shape', penOff:'Pen off', penBack:'Back to drawing', selModeT:'Select – drag a finger = rectangle, tap = add/remove', selModeOn:'Select: drag = rectangle · tap = add/remove · two fingers = move view', youTag:'you', tool_shape:'Shape – place points, tap the first point again to close and fill (Enter = close, ⌫ = remove last point, Esc = cancel)', opT:'Opacity – see-through darkens like a shadow', importSame:'The board “{name}” already exists', importSameSub:'Replace: the board on this device gets the content from the file. Keep both: the file is added as a second board.', importReplace:'Replace', importKeepBoth:'Keep both', importSameLive:'“{name}” is a live board here', importSameLiveSub:'Live boards are not overwritten from a file. The file is added as a second board.', importReplaced:'Replaced with the file content: {name}', saveOver:'Save to “{name}”?', saveOverSub:'Overwrites the file you opened this board from or last saved it to.', saveOverOk:'Overwrite', saveAsNew:'New file …', savedOver:'Overwritten: {name}', saveOverFail:'Overwriting failed ({why})', menuSearch:'🔍 Search', menuSearchOn:'🔍 “{q}”', menuSearchQ:'Search for … (empty = show all)', menuSearchGo:'Search', menuDark:'🌙 Dark', menuLight:'☀️ Light', menuLang:'🌐 Deutsch', menuNewBoard:'➕ New board', menuRename:'✎ Rename', menuDelBoard:'🗑 Delete board', yourName:'Your name (others see it):', menuExport:'💾 Save / share', menuImport:'📂 Open', menuGridOff:'▦ Grid off', menuGridOn:'▦ Grid on', gridHide:'Grid off – items stop snapping to it', gridShow:'Grid on – items snap to it', menuAddCheck:'☑ Add checkbox', menuGroup:'⛶ Group', menuUngroup:'⛶ Ungroup', menuUnrot:'⟲ Reset rotation', lockT:'Lock – can no longer be moved, resized, rotated or deleted', unlockT:'Locked – click to unlock', menuLock:'🔒 Lock', menuUnlock:'🔓 Unlock', group:'⛶ Group', groupT:'Group drawings and images (Ctrl+G)', ungroup:'⛶ Ungroup', ungroupT:'Ungroup (Ctrl+Shift+G)', groupNeed:'Select at least two drawings or images', grouped:'{n} parts grouped', menuRemoveCheck:'☐ Remove checkbox',
     kCtrl:'Ctrl', kDel:'Del', dlgLink:'Where should the link go?',
     dlgLinkSub:'Web address, email address or file path – Enter confirms.', linkBad:'⚠ That is not a valid address', linkSet:'🔗 Link set', undoT:'Undo (Ctrl+Z)', redoT:'Redo (Ctrl+Y)', searchPh:'Search…',
     zoomOutT:'Zoom out', zoomT:'Reset to 100 %', zoomInT:'Zoom in', fit:'⤢ Fit', fitT:'Show everything (0)',
@@ -669,6 +685,7 @@ const I18N = {
     <section><h4>Select &amp; arrange</h4><table>
       <tr><td>Drag (empty)</td><td>Selection box</td></tr>
       <tr><td><kbd>Shift</kbd>/<kbd>Ctrl</kbd>+click</td><td>Multi-select: add or deselect · <kbd>Ctrl</kbd>+drag a rectangle = deselect everything inside</td></tr>
+      <tr><td>🔒 right of the item</td><td>Lock: the item stays put (no moving, resizing, rotating, deleting), dragging on it = selection rectangle · click again = unlock</td></tr>
       <tr><td>▦ · <kbd>Alt</kbd> while dragging</td><td>Grid on = items snap, grid off = free · <kbd>Alt</kbd> = no snapping for this drag</tr>
       <tr><td>Arrow keys</td><td>Nudge selection</td></tr>
       <tr><td>Drag a frame by its title</td><td>Moves everything inside it</td></tr>
@@ -738,7 +755,7 @@ if (IS_TOUCH) document.body.classList.add('touch');
 const IS_PHONE = IS_TOUCH || (navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
   || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 if (IS_PHONE) document.body.classList.add('touch');
-const BUILD = '2026-12-14a';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
+const BUILD = '2026-12-14b';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
 const MAC_HELP = {
   de: '<tr><td>Trackpad</td><td>Zwei Finger wischen = verschieben · auseinanderziehen = zoomen</td></tr><tr><td><kbd>Ctrl</kbd>+Klick</td><td>Wie Rechtsklick (Menü)</td></tr>',
   en: '<tr><td>Trackpad</td><td>Two-finger swipe = move · pinch = zoom</td></tr><tr><td><kbd>Ctrl</kbd>+click</td><td>Same as right-click (menu)</td></tr>' };
@@ -1061,22 +1078,27 @@ const viewport = $('viewport'), world = $('world');
 const framesLayer = $('framesLayer'), notesLayer = $('notesLayer'), linkG = $('linkG');
 const els = new Map();
 
+// Schloss-Knopf: offener Bügel = frei, geschlossener = gesperrt (CSS schaltet um)
+const LK_HTML = '<div class="lk"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">' +
+  '<rect x="3" y="7" width="10" height="7.5" rx="1.5" fill="currentColor" fill-opacity=".25"/>' +
+  '<path class="shc" d="M5 7V5a3 3 0 0 1 6 0v2"/><path class="sho" d="M5 7V5a3 3 0 0 1 5.8-1"/></svg></div>';
 function createEl(it) {
   const el = document.createElement('div');
   el.className = 'item ' + it.type;
   el.dataset.id = it.id; el.dataset.type = it.type;
   if (it.type === 'draw') {
-    el.innerHTML = '<svg preserveAspectRatio="none"><path class="ink"/><path class="hitp"/></svg><div class="rz"></div><div class="rot"></div>';
+    el.innerHTML = '<svg preserveAspectRatio="none"><path class="ink"/><path class="hitp"/></svg><div class="rz"></div><div class="rot"></div>' + LK_HTML;
     return el;
   }
   if (it.type === 'image') {
-    el.innerHTML = '<img alt="" draggable="false"><div class="rz"></div><div class="ch"></div><div class="rot"></div>';
+    el.innerHTML = '<img alt="" draggable="false"><div class="rz"></div><div class="ch"></div><div class="rot"></div>' + LK_HTML;
     return el;
   }
   const c = document.createElement('div');
   c.className = 'content'; c.dataset.ph = t('ph_' + it.type);
   el.appendChild(c);
   const rz = document.createElement('div'); rz.className = 'rz'; el.appendChild(rz);
+  el.insertAdjacentHTML('beforeend', LK_HTML);
   if (it.type !== 'frame') {
     const ch = document.createElement('div'); ch.className = 'ch'; ch.title = 'Ziehen zum Verbinden';
     el.appendChild(ch);
@@ -1177,6 +1199,9 @@ function render() {
     } else if (badge) badge.remove();
     el.classList.toggle('haslink', !!it.url);
     el.classList.toggle('sel', sel.has(it.id));
+    el.classList.toggle('locked', !!it.lock);
+    const lk = el.querySelector(':scope > .lk'), lkT = t(it.lock ? 'unlockT' : 'lockT');
+    if (lk && lk.title !== lkT) lk.title = lkT;
     el.classList.toggle('editing', editing === it.id);
     el.classList.toggle('dim', !!searchTerm && !matches(it) && it.type !== 'frame' && it.type !== 'draw' && it.type !== 'image');
   });
@@ -1357,13 +1382,25 @@ function stopEdit() {
   commit(); render();
 }
 
+function toggleLock(ids, on) {
+  for (const id of ids) { const x = byId(id); if (!x) continue; if (on) x.lock = true; else delete x.lock; }
+  commit(); render();
+  setStatus(t(on ? 'menuLock' : 'menuUnlock'), true); clearTimeout(window._lkS); window._lkS = setTimeout(() => setStatus(''), 1200);
+}
+function lockTapSel(d) {   // gesperrtes Element angetippt → auswählen (mit Shift/Strg bzw. Handy-Auswahl: dazu/weg)
+  if (d.tog) { sel.has(d.lockTap) ? sel.delete(d.lockTap) : sel.add(d.lockTap); }
+  else sel = new Set([d.lockTap]);
+  render();
+}
+
 function deleteSelection() {
   if (selLink) { board.links = board.links.filter(l => l.id !== selLink); selLink = null; }
-  if (sel.size) {
-    board.items = board.items.filter(i => !sel.has(i.id));
-    board.links = board.links.filter(l => !sel.has(l.from) && !sel.has(l.to));
-    sel.clear();
-  }
+  const del = new Set([...sel].filter(id => !byId(id)?.lock));   // Gesperrtes wird nicht gelöscht und bleibt ausgewählt
+  if (del.size) {
+    board.items = board.items.filter(i => !del.has(i.id));
+    board.links = board.links.filter(l => !del.has(l.from) && !del.has(l.to));
+    for (const id of del) sel.delete(id);
+  } else if (sel.size) setStatus(t('unlockT'), true);
   commit(); render();
 }
 
@@ -1371,7 +1408,7 @@ function cloneItems(ids, dx, dy) {
   const map = {}, out = [];
   for (const it of board.items) if (ids.has(it.id)) {
     const n = Object.assign({}, it, { id: uid(), x: it.x + dx, y: it.y + dy });
-    map[it.id] = n.id; out.push(n);
+    delete n.lock; map[it.id] = n.id; out.push(n);   // Kopie ist wieder frei
   }
   const links = board.links.filter(l => map[l.from] && map[l.to]).map(l => ({ id: uid(), from: map[l.from], to: map[l.to] }));
   return { items: out, links };
@@ -1914,6 +1951,7 @@ function eraseAt(cx, cy, d) {
   const el = document.elementFromPoint(cx, cy)?.closest('.draw');
   if (!el) return;
   const id = el.dataset.id;
+  if (byId(id)?.lock) return;   // gesperrte Skizze bleibt
   board.items = board.items.filter(i => i.id !== id);
   board.links = board.links.filter(l => l.from !== id && l.to !== id);
   d.erased = true; render();
@@ -2192,7 +2230,8 @@ function openMenu(id, cx, cy, big = false, only = '') {   // only = 'layer': nur
   }
   if (it && it.rot) h += b('unrot', t('menuUnrot'));
   if (it && (it.type === 'draw' || it.rot)) h += sep;
-  if (it) h += b('dup', t('menuDup'), t('kCtrl') + '+D') + sep + layerItems() + sep + b('del', '🗑 ' + t('delete'), t('kDel'));
+  if (it) h += b('lock', t(it.lock ? 'menuUnlock' : 'menuLock')) + b('dup', t('menuDup'), t('kCtrl') + '+D') + sep + layerItems() + sep +
+               (it.lock ? '' : b('del', '🗑 ' + t('delete'), t('kDel')));
   else if (big)                                    // Handy: alles Wichtige an einer Stelle
     h += b('note', t('menuNewNote')) + b('text', t('menuText')) + b('frame', t('menuFrame')) + sep +
          b('pen', t('menuPen')) + b('image', t('menuImage')) + sep +
@@ -2351,6 +2390,7 @@ menu.addEventListener('click', e => {
   else if (a === 'ungroup') ungroupSel();
   else if (a === 'unrot') { for (const sid of sel) { const x = byId(sid); if (x) delete x.rot; } commit(); render(); }
   else if (a === 'dup') duplicate();
+  else if (a === 'lock' && it) toggleLock(sel.has(id) ? [...sel] : [id], !it.lock);
   else if (layerAct(a)) {}
   else if (a === 'del') deleteSelection();
   else if (a === 'note') { const n = addItem('note', at); startEdit(n.id); }
@@ -2431,6 +2471,16 @@ viewport.addEventListener('pointerdown', e => {
   if (itemEl) {
     const id = itemEl.dataset.id, it = byId(id);
     selLink = null;
+    if (t.classList.contains('lk')) {   // Schloss: sperren/entsperren (bei Mehrfachauswahl alle ausgewählten)
+      toggleLock(sel.has(id) ? [...sel] : [id], !it.lock); drag = null; return;
+    }
+    if (it.lock) {   // gesperrt: Tippen wählt es aus, Ziehen = Auswahlrechteck bzw. Board verschieben (wie auf leerer Fläche)
+      const tog = e.shiftKey || (IS_MAC ? e.metaKey : e.ctrlKey);
+      drag = e.pointerType === 'touch' && !selMode
+        ? { mode: 'pan', sx: e.clientX, sy: e.clientY, vx: board.view.x, vy: board.view.y, button: 0, lockTap: id, tog }
+        : { mode: 'box', sx: p.x, sy: p.y, cx0: e.clientX, cy0: e.clientY, base: tog || selMode ? new Set(sel) : new Set(), lockTap: id, tog: tog || selMode };
+      render(); return;
+    }
     if (t.classList.contains('rot')) {
       if (!sel.has(id)) sel = new Set([id]);
       const c = { x: it.x + it.w / 2, y: it.y + it.h / 2 };
@@ -2453,6 +2503,7 @@ viewport.addEventListener('pointerdown', e => {
       const moving = new Set(sel);
       for (const sid of sel) { const s = byId(sid);
         if (s && s.type === 'frame') for (const o of board.items) if (o.type !== 'frame' && insideFrame(o, s)) moving.add(o.id); }
+      for (const m of moving) if (byId(m)?.lock) moving.delete(m);   // Gesperrtes bleibt liegen
       drag = { mode: 'move', id, wasSel, touch: e.pointerType === 'touch', shift: tog || selMode, selTog: selMode && !tog && wasSel, sx: p.x, sy: p.y, moved: false,
         orig: [...moving].map(m => { const o = byId(m); return { it: o, x: o.x, y: o.y }; }) };
     }
@@ -2531,6 +2582,7 @@ viewport.addEventListener('pointermove', e => {
     const r = { x1: Math.min(p.x, drag.sx), y1: Math.min(p.y, drag.sy), x2: Math.max(p.x, drag.sx), y2: Math.max(p.y, drag.sy) };
     sel = new Set(drag.base);
     for (const it of board.items) {
+      if (it.lock) continue;   // Gesperrtes (z. B. ein Hintergrundbild) fängt das Rechteck nicht mit ein
       const hitIt = it.type === 'frame'
         ? it.x >= r.x1 && it.y >= r.y1 && it.x + it.w <= r.x2 && it.y + it.h <= r.y2
         : it.x < r.x2 && it.x + it.w > r.x1 && it.y < r.y2 && it.y + it.h > r.y1;
@@ -2551,13 +2603,15 @@ function endDrag(e) {
   else if (d.mode === 'pan') {
     // Rechtsklick ohne Ziehen = Menü, Rechts-Ziehen = Board verschieben
     if (e && d.button === 2 && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 5) openMenu(d.itemId, e.clientX, e.clientY);
+    else if (d.lockTap && e && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < TAP_MOVE) lockTapSel(d);
     else save();
   }
   else if (d.mode === 'move') {
     if (d.moved) commit();
     else if (d.selTog) { sel.delete(d.id); render(); }
     else if (!d.shift && d.wasSel && sel.size > 1) { sel = new Set([d.id]); render(); }
-  } else if (d.mode === 'box') { if (d.tapClear && e && Math.hypot(e.clientX - d.cx0, e.clientY - d.cy0) < 10) { sel.clear(); render(); } }
+  } else if (d.mode === 'box' && d.lockTap) { if (e && Math.hypot(e.clientX - d.cx0, e.clientY - d.cy0) < (e.pointerType === 'touch' ? TAP_MOVE : 5)) lockTapSel(d); }
+  else if (d.mode === 'box') { if (d.tapClear && e && Math.hypot(e.clientX - d.cx0, e.clientY - d.cy0) < 10) { sel.clear(); render(); } }
   else if (d.mode === 'resize') commit();
   else if (d.mode === 'rotate') { commit(); setStatus(''); }
   else if (d.mode === 'link') {
@@ -2763,7 +2817,7 @@ window.addEventListener('keydown', e => {
     e.preventDefault();
     const s = e.shiftKey || !gridOn ? 1 : GRID;
     const dx = k === 'ArrowLeft' ? -s : k === 'ArrowRight' ? s : 0, dy = k === 'ArrowUp' ? -s : k === 'ArrowDown' ? s : 0;
-    for (const id of sel) { const it = byId(id); it.x += dx; it.y += dy; }
+    for (const id of sel) { const it = byId(id); if (it.lock) continue; it.x += dx; it.y += dy; }
     render(); clearTimeout(window._nudge); window._nudge = setTimeout(commit, 400);
   }
 });
