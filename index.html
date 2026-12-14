@@ -755,7 +755,7 @@ if (IS_TOUCH) document.body.classList.add('touch');
 const IS_PHONE = IS_TOUCH || (navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
   || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 if (IS_PHONE) document.body.classList.add('touch');
-const BUILD = '2026-12-14b';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
+const BUILD = '2026-12-14c';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
 const MAC_HELP = {
   de: '<tr><td>Trackpad</td><td>Zwei Finger wischen = verschieben · auseinanderziehen = zoomen</td></tr><tr><td><kbd>Ctrl</kbd>+Klick</td><td>Wie Rechtsklick (Menü)</td></tr>',
   en: '<tr><td>Trackpad</td><td>Two-finger swipe = move · pinch = zoom</td></tr><tr><td><kbd>Ctrl</kbd>+click</td><td>Same as right-click (menu)</td></tr>' };
@@ -787,7 +787,7 @@ const DEF = {
 // Feste Farben, unabhängig von Hell/Dunkel. "ink" (folgt dem Design) und "dark" nur noch für alte Striche.
 // Farbfamilien je [dunkel, mittel, hell]; die alten Namen (white, black, red …) bleiben gültig, alte Striche behalten ihren Namen.
 const PEN_FAM = [
-  [['black','#0b0a0c'], ['black2','#252525'], ['black3','#737373']],
+  [['black','#0b0a0c'], ['black2','#252525'], ['gray4','#4a4a4a'], ['black3','#737373']],
   [['white1','#d6c4ae'], ['white2','#f1e3c8'], ['white','#ffffff']],
   [['red1','#722d2d'], ['red','#d92b04'], ['red3','#ff6b63']],
   [['orange1','#e0662e'], ['orange','#ffab4a'], ['orange3','#ffd9a8']],
@@ -825,9 +825,10 @@ function openPal(main) {
   } else {
     const fam = PEN_FAM[+main.dataset.fam], cur = swKey(main), on = main.classList.contains('on');
     if (main.closest('#menu.big')) {   // Stift-Menü: Stufen so groß wie der Kreis selbst
-      const s = Math.round(Math.min(main.offsetWidth, (innerHeight - 40) / 3.4));
-      pop.style.gridTemplateRows = `repeat(3, ${s}px)`; pop.style.gridAutoColumns = s + 'px';
+      const s = Math.round(Math.min(main.offsetWidth, (innerHeight - 40) / (fam.length + .4)));
+      pop.style.gridTemplateRows = `repeat(${fam.length}, ${s}px)`; pop.style.gridAutoColumns = s + 'px';
     }
+    else pop.style.gridTemplateRows = `repeat(${fam.length}, ${pop.classList.contains('big') ? 'min(11vw, 50px)' : '26px'})`;   // Familie mit 4 Stufen (Grau) → 4 Reihen
     pop.innerHTML = [...fam].reverse().map(([k, v]) => `<button class="sw${on && k === cur ? ' on' : ''}" data-k="${k}" style="background:${v}"></button>`).join('');
   }
   document.body.appendChild(pop);
