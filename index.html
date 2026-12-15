@@ -77,6 +77,7 @@
   .rz { position:absolute; right:-7px; bottom:-7px; width:13px; height:13px; background:#fff;
     border:2px solid var(--accent); border-radius:3px; cursor:nwse-resize; display:none; pointer-events:auto; }
   .item.sel .rz { display:block; }
+  .rz.tl { right:auto; bottom:auto; left:-7px; top:-7px; }   /* zweiter Griff oben links */
   .rot { position:absolute; left:50%; top:-36px; width:14px; height:14px; margin-left:-7px; border-radius:50%;
     background:#fff; border:2px solid var(--accent); cursor:grab; display:none; pointer-events:auto; box-sizing:border-box; }
   .rot::after { content:''; position:absolute; left:50%; top:12px; width:2px; height:22px; margin-left:-1px;
@@ -88,8 +89,8 @@
     opacity:0; cursor:crosshair; transition:opacity .12s; }
   .item:hover .ch, .item.sel .ch { opacity:.9; }
   .item.editing .ch, .item.editing .rz { display:none; }
-  /* Schloss rechts über dem Größen-Griff: gesperrt = nicht verschieben, skalieren, drehen, löschen */
-  .lk { position:absolute; right:-11px; bottom:20px; width:20px; height:20px; padding:2px; box-sizing:border-box;
+  /* Schloss rechts neben dem Größen-Griff unten rechts: gesperrt = nicht verschieben, skalieren, drehen, löschen */
+  .lk { position:absolute; right:-34px; bottom:-10px; width:20px; height:20px; padding:2px; box-sizing:border-box;
     background:#fff; border:2px solid var(--accent); border-radius:6px; color:var(--accent); cursor:pointer;
     display:none; pointer-events:auto; z-index:3; }
   .lk svg { display:block; width:100%; height:100%; pointer-events:none; }
@@ -325,9 +326,10 @@
   body.touch #help { font-size:clamp(15px, 3.8vmin, 24px); }
   @media (pointer:coarse) {
     .rz { width:22px; height:22px; right:-12px; bottom:-12px; }
+    .rz.tl { right:auto; bottom:auto; left:-12px; top:-12px; }
     .rot { width:24px; height:24px; margin-left:-12px; top:-46px; }
     .rot::after { top:22px; height:22px; }
-    .lk { width:30px; height:30px; padding:4px; right:-16px; bottom:24px; border-radius:8px; }
+    .lk { width:30px; height:30px; padding:4px; right:-50px; bottom:-16px; border-radius:8px; }
     .vh { width:24px; height:24px; margin:-12px 0 0 -12px; }
     .vm { width:16px; height:16px; margin:-8px 0 0 -8px; }
   }
@@ -569,7 +571,7 @@ const I18N = {
     <section><h4>Auswählen &amp; Anordnen</h4><table>
       <tr><td>Ziehen (leer)</td><td>Auswahlrechteck</td></tr>
       <tr><td><kbd>Shift</kbd>/<kbd>Strg</kbd>+Klick</td><td>Mehrfachauswahl: dazu nehmen bzw. wieder abwählen · <kbd>Strg</kbd>+Rechteck ziehen = alles darin abwählen</td></tr>
-      <tr><td>🔒 rechts am Element</td><td>Sperren: Element bleibt fest liegen (nicht verschieben, skalieren, drehen, löschen), Ziehen darauf = Auswahlrechteck · nochmal klicken = entsperren</td></tr>
+      <tr><td>🔒 rechts neben der Ecke unten rechts</td><td>Sperren: Element bleibt fest liegen (nicht verschieben, skalieren, drehen, löschen), Ziehen darauf = Auswahlrechteck · nochmal klicken = entsperren · Größe ändern geht an beiden Ecken: unten rechts und oben links (die andere Ecke bleibt stehen)</td></tr>
       <tr><td>⇋ ⇵ · <kbd>Shift</kbd>+<kbd>H</kbd> / <kbd>V</kbd></td><td>Skizzen und Bilder spiegeln (waagrecht / senkrecht) · mehrere ausgewählt = die ganze Gruppe wird gespiegelt · Bilder und Skizzen: % in der Leiste = Transparenz</td></tr>
       <tr><td>Doppelklick auf 🔷 Fläche</td><td>Eckpunkte bearbeiten: Ecke ziehen = verschieben (rastet bei ▦ ein, Alt = frei) · ▪ auf der Kante ziehen = neuer Punkt · Doppelklick auf Ecke oder Entf = Punkt löschen · Esc / Klick daneben = fertig</td></tr>
       <tr><td>▦ · <kbd>Alt</kbd> beim Ziehen</td><td>Raster an = Elemente rasten ein, Raster aus = frei · <kbd>Alt</kbd> = einmal ohne Einrasten</tr>
@@ -699,7 +701,7 @@ const I18N = {
     <section><h4>Select &amp; arrange</h4><table>
       <tr><td>Drag (empty)</td><td>Selection box</td></tr>
       <tr><td><kbd>Shift</kbd>/<kbd>Ctrl</kbd>+click</td><td>Multi-select: add or deselect · <kbd>Ctrl</kbd>+drag a rectangle = deselect everything inside</td></tr>
-      <tr><td>🔒 right of the item</td><td>Lock: the item stays put (no moving, resizing, rotating, deleting), dragging on it = selection rectangle · click again = unlock</td></tr>
+      <tr><td>🔒 right of the bottom-right corner</td><td>Lock: the item stays put (no moving, resizing, rotating, deleting), dragging on it = selection rectangle · click again = unlock · resize from either corner: bottom right or top left (the other corner stays put)</td></tr>
       <tr><td>⇋ ⇵ · <kbd>Shift</kbd>+<kbd>H</kbd> / <kbd>V</kbd></td><td>Flip sketches and images (horizontally / vertically) · several selected = the whole group is mirrored · images and sketches: % in the bar = transparency</td></tr>
       <tr><td>Double-click a 🔷 shape</td><td>Edit corner points: drag a corner = move (snaps with ▦, Alt = free) · drag ▪ on an edge = new point · double-click a corner or Del = delete point · Esc / click outside = done</td></tr>
       <tr><td>▦ · <kbd>Alt</kbd> while dragging</td><td>Grid on = items snap, grid off = free · <kbd>Alt</kbd> = no snapping for this drag</tr>
@@ -771,7 +773,7 @@ if (IS_TOUCH) document.body.classList.add('touch');
 const IS_PHONE = IS_TOUCH || (navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
   || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 if (IS_PHONE) document.body.classList.add('touch');
-const BUILD = '2026-12-14f';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
+const BUILD = '2026-12-15a';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
 const MAC_HELP = {
   de: '<tr><td>Trackpad</td><td>Zwei Finger wischen = verschieben · auseinanderziehen = zoomen</td></tr><tr><td><kbd>Ctrl</kbd>+Klick</td><td>Wie Rechtsklick (Menü)</td></tr>',
   en: '<tr><td>Trackpad</td><td>Two-finger swipe = move · pinch = zoom</td></tr><tr><td><kbd>Ctrl</kbd>+click</td><td>Same as right-click (menu)</td></tr>' };
@@ -1104,17 +1106,18 @@ function createEl(it) {
   el.className = 'item ' + it.type;
   el.dataset.id = it.id; el.dataset.type = it.type;
   if (it.type === 'draw') {
-    el.innerHTML = '<svg preserveAspectRatio="none"><path class="ink"/><path class="hitp"/></svg><div class="rz"></div><div class="rot"></div>' + LK_HTML;
+    el.innerHTML = '<svg preserveAspectRatio="none"><path class="ink"/><path class="hitp"/></svg><div class="rz"></div><div class="rz tl"></div><div class="rot"></div>' + LK_HTML;
     return el;
   }
   if (it.type === 'image') {
-    el.innerHTML = '<img alt="" draggable="false"><div class="rz"></div><div class="ch"></div><div class="rot"></div>' + LK_HTML;
+    el.innerHTML = '<img alt="" draggable="false"><div class="rz"></div><div class="rz tl"></div><div class="ch"></div><div class="rot"></div>' + LK_HTML;
     return el;
   }
   const c = document.createElement('div');
   c.className = 'content'; c.dataset.ph = t('ph_' + it.type);
   el.appendChild(c);
   const rz = document.createElement('div'); rz.className = 'rz'; el.appendChild(rz);
+  const rz2 = document.createElement('div'); rz2.className = 'rz tl'; el.appendChild(rz2);   // zweiter Griff oben links
   el.insertAdjacentHTML('beforeend', LK_HTML);
   if (it.type !== 'frame') {
     const ch = document.createElement('div'); ch.className = 'ch'; ch.title = 'Ziehen zum Verbinden';
@@ -2637,11 +2640,11 @@ viewport.addEventListener('pointerdown', e => {
       drag = { mode: 'rotate', it, c, a0: Math.atan2(p.y - c.y, p.x - c.x), r0: it.rot || 0 };
     } else if (t.classList.contains('rz')) {
       if (!sel.has(id)) sel = new Set([id]);
-      drag = { mode: 'resize', it, sx: p.x, sy: p.y, w: it.w, h: it.h };
-      if (it.rot) {   // gedreht: die gegenüberliegende Ecke bleibt stehen
-        const r = it.rot * Math.PI / 180, c = Math.cos(r), s = Math.sin(r), cx = it.x + it.w / 2, cy = it.y + it.h / 2;
-        drag.tl = { x: cx - it.w / 2 * c + it.h / 2 * s, y: cy - it.w / 2 * s - it.h / 2 * c };
-      }
+      // Griff unten rechts (sg 1) oder oben links (sg -1): die gegenüberliegende Ecke bleibt stehen (auch gedreht)
+      const sg = t.classList.contains('tl') ? -1 : 1;
+      const r = (it.rot || 0) * Math.PI / 180, c = Math.cos(r), s = Math.sin(r), cx = it.x + it.w / 2, cy = it.y + it.h / 2;
+      const ax = -sg * it.w / 2, ay = -sg * it.h / 2;
+      drag = { mode: 'resize', it, sx: p.x, sy: p.y, w: it.w, h: it.h, sg, anchor: { x: cx + ax * c - ay * s, y: cy + ax * s + ay * c } };
     } else if (t.classList.contains('ch')) {
       drag = { mode: 'link', from: id, cx: null, cy: null };
     } else {
@@ -2698,17 +2701,16 @@ viewport.addEventListener('pointermove', e => {
     const it = drag.it, min = it.type === 'frame' ? 120 : it.type === 'draw' ? 4 : 40;
     const r = (it.rot || 0) * Math.PI / 180, rc = Math.cos(r), rs = Math.sin(r);
     const dx = p.x - drag.sx, dy = p.y - drag.sy;
-    let w = drag.w + dx * rc + dy * rs, h = drag.h - dx * rs + dy * rc;   // Mausweg in Richtung des gedrehten Elements
+    let w = drag.w + drag.sg * (dx * rc + dy * rs), h = drag.h + drag.sg * (-dx * rs + dy * rc);   // Mausweg in Richtung des gedrehten Elements (oben links: umgekehrt)
     if (!e.altKey && gridOn && it.type !== 'draw' && it.type !== 'image') { w = snapV(w); h = snapV(h); }
     if (it.type === 'image' || it.type === 'draw') {   // Bilder + Skizzen behalten ihr Seitenverhältnis (Shift = frei verzerren)
       w = Math.max(min, w);
       if (!e.shiftKey) h = w * drag.h / drag.w;
     }
     it.w = Math.max(min, w); it.h = Math.max(it.type === 'text' ? 30 : min, h);
-    if (drag.tl) {
-      it.x = drag.tl.x + it.w / 2 * rc - it.h / 2 * rs - it.w / 2;
-      it.y = drag.tl.y + it.w / 2 * rs + it.h / 2 * rc - it.h / 2;
-    }
+    const hx = drag.sg * it.w / 2, hy = drag.sg * it.h / 2;   // Mitte so legen, dass die gegenüberliegende Ecke stehen bleibt
+    it.x = drag.anchor.x + hx * rc - hy * rs - it.w / 2;
+    it.y = drag.anchor.y + hx * rs + hy * rc - it.h / 2;
     render();
   } else if (drag.mode === 'vert') {
     const q = gridOn && !e.altKey ? { x: snapV(p.x), y: snapV(p.y) } : p;   // Raster an = Ecke rastet ein (Alt = frei)
