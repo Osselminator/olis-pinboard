@@ -44,7 +44,7 @@
   .gname.ph { font-weight:600; opacity:.75; border-style:dashed; }
   .gname input { font:inherit; color:inherit; border:0; outline:0; background:transparent; padding:0; width:12em; }
   body.dark .gname { background:var(--bg); }
-  body.touch .gname { font-size:17px; padding:4px 12px; }
+  body.touch .gname { font-size:clamp(20px, 5.4vmin, 30px); padding:.2em .6em; border-radius:.45em; border-width:2px; }   /* Handy: gut lesbar und groß genug zum Antippen */
   input[type=search] { width:170px; }
   .title { font-weight:600; font-size:13px; padding:0 6px 0 8px; }
   .appname { display:flex; align-items:center; gap:6px; padding-left:4px; }
@@ -790,7 +790,7 @@ if (IS_TOUCH) document.body.classList.add('touch');
 const IS_PHONE = IS_TOUCH || (navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
   || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 if (IS_PHONE) document.body.classList.add('touch');
-const BUILD = '2026-12-16b';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
+const BUILD = '2026-12-16c';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
 const MAC_HELP = {
   de: '<tr><td>Trackpad</td><td>Zwei Finger wischen = verschieben · auseinanderziehen = zoomen</td></tr><tr><td><kbd>Ctrl</kbd>+Klick</td><td>Wie Rechtsklick (Menü)</td></tr>',
   en: '<tr><td>Trackpad</td><td>Two-finger swipe = move · pinch = zoom</td></tr><tr><td><kbd>Ctrl</kbd>+click</td><td>Same as right-click (menu)</td></tr>' };
