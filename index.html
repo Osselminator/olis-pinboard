@@ -790,7 +790,7 @@ if (IS_TOUCH) document.body.classList.add('touch');
 const IS_PHONE = IS_TOUCH || (navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
   || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 if (IS_PHONE) document.body.classList.add('touch');
-const BUILD = '2026-12-16c';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
+const BUILD = '2026-12-17a';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
 const MAC_HELP = {
   de: '<tr><td>Trackpad</td><td>Zwei Finger wischen = verschieben · auseinanderziehen = zoomen</td></tr><tr><td><kbd>Ctrl</kbd>+Klick</td><td>Wie Rechtsklick (Menü)</td></tr>',
   en: '<tr><td>Trackpad</td><td>Two-finger swipe = move · pinch = zoom</td></tr><tr><td><kbd>Ctrl</kbd>+click</td><td>Same as right-click (menu)</td></tr>' };
@@ -1092,7 +1092,18 @@ function writeStore() {
   try { other = JSON.parse(LS.getItem(LS_KEY)); } catch (e) {}
   if (mergeFrom(other)) reloadCurrent();
   if (stripLiveOff() && board !== store.boards[store.current]) reloadCurrent();
-  LS.setItem(LS_KEY, JSON.stringify(store));
+  const full = JSON.stringify(store);
+  try { LS.setItem(LS_KEY, full); return; }
+  catch (e) { if (!isQuotaErr(e)) throw e; }
+  /* Browser-Speicher voll (Handy: meist nur ca. 5 MB für alle Boards zusammen). Live-Boards liegen ohnehin in der Cloud
+     und werden beim Öffnen von dort geladen („online gewinnt“) → ihren Inhalt lokal weglassen, nur Name + Live-Schlüssel behalten. */
+  const off = liveOffList(), lean = { ...store, boards: {} };
+  for (const [id, b] of Object.entries(store.boards))
+    lean.boards[id] = b.live && b.live.room && b.live.key && !off.includes(b.live.room) ? { ...b, items: [], links: [], lean: 1 } : b;
+  LS.setItem(LS_KEY, JSON.stringify(lean));   // passt auch das nicht (zu viele Offline-Boards) → Meldung „bitte exportieren“
+}
+function isQuotaErr(e) {
+  return e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22 || e.code === 1014);
 }
 function reloadCurrent() {                // aktuelles Board kam aus einem anderen Fenster → neu anzeigen
   liveClose();
@@ -3521,7 +3532,7 @@ async function liveConnect(b) {
   if (b !== board || live) return;            // inzwischen gewechselt
   if (delSn.exists()) { liveGone(b); return; }                                   // online gelöscht → nichts hochladen
   if (movedSn && movedSn.exists()) { live = s; await liveFollowMove(s, movedSn.val()); return; }   // umgezogen → nicht den alten Raum neu füllen
-  live = s;
+  live = s; delete b.lean;
   if (!has) {                                  // neues Live-Board: alles hochladen (leeres Board: nichts zu senden)
     const all = diffState({ items: new Map(), links: new Map(), order: '' }, stateOf());
     if (all) livePush(s, all);
