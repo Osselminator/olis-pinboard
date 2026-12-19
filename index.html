@@ -177,18 +177,20 @@
   body.liveoff .item, body.liveoff .draw { pointer-events:none; }
   #hint { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none;
     color:#9a9ba3; font-size:18px; text-align:center; line-height:1.7; z-index:1; }
-  #help { position:fixed; right:14px; top:64px; width:min(760px, calc(100vw - 28px)); max-height:calc(100vh - 80px);
+  #help { position:fixed; right:14px; top:64px; width:min(860px, calc(100vw - 28px)); max-height:calc(100vh - 80px);
     overflow:auto; background:#fff; border-radius:12px; z-index:30;
     box-shadow:0 6px 30px rgba(0,0,0,.18); padding:16px 22px; font-size:13px; display:none; }
-  #help .hcols { columns:2 320px; column-gap:30px; }
-  #help section { break-inside:avoid; margin-bottom:12px; }
-  #help h4 { margin:0 0 4px; font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--accent); }
+  #help .hcols { display:block; }   /* eine Spalte: links was, rechts die Beschreibung */
+  #help section { margin:0 0 18px; }
+  #help h4 { margin:0 0 4px; padding-bottom:4px; border-bottom:2px solid color-mix(in srgb, var(--accent) 35%, transparent); font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--accent); }
   #help .hnote { color:#8a8c96; margin:4px 0 0; }
   #help.show { display:block; }
   #help h3 { margin:2px 0 8px; font-size:14px; }
   #help table { border-collapse:collapse; width:100%; }
-  #help td { padding:3px 0; vertical-align:top; }
-  #help td:first-child { white-space:nowrap; padding-right:12px; color:#555; width:1%; }
+  #help table { table-layout:fixed; }
+  #help td { padding:6px 0; vertical-align:top; line-height:1.45; border-bottom:1px solid rgba(128,128,140,.16); }
+  #help tr:last-child td { border-bottom:0; }
+  #help td:first-child { width:32%; padding-right:16px; color:#555; font-weight:600; overflow-wrap:anywhere; }
   kbd { background:#f0f1f4; border:1px solid #dcdde3; border-bottom-width:2px; border-radius:4px;
     padding:0 5px; font-size:11px; font-family:inherit; }
   #arr path { fill:#5b5e6b; } #arrS path { fill:var(--accent); }
@@ -258,7 +260,8 @@
   #dlgIn { width:100%; font:inherit; font-size:14px; padding:8px 10px; margin:8px 0 4px; border-radius:8px;
     border:1px solid #cfd1d8; background:var(--bg); color:var(--txt); outline:none; }
   #dlgIn:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(59,108,255,.18); }
-  .dlgBtns { display:flex; justify-content:flex-end; gap:8px; margin-top:14px; }
+  .dlgBtns { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; margin-top:14px; }   /* viele Knöpfe: umbrechen statt aus dem Fenster ragen */
+  #dlg:has(#dlgAlt2:not([style*="none"])) { width:580px; max-width:calc(100vw - 24px); }
   .dlgBtns button { padding:7px 14px; }
   #dlgOk { background:var(--accent); color:#fff; }
   #dlgOk:hover { filter:brightness(1.08); }
@@ -790,7 +793,7 @@ if (IS_TOUCH) document.body.classList.add('touch');
 const IS_PHONE = IS_TOUCH || (navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
   || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 if (IS_PHONE) document.body.classList.add('touch');
-const BUILD = '2026-12-19a';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
+const BUILD = '2026-12-19b';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
 const MAC_HELP = {
   de: '<tr><td>Trackpad</td><td>Zwei Finger wischen = verschieben · auseinanderziehen = zoomen</td></tr><tr><td><kbd>Ctrl</kbd>+Klick</td><td>Wie Rechtsklick (Menü)</td></tr>',
   en: '<tr><td>Trackpad</td><td>Two-finger swipe = move · pinch = zoom</td></tr><tr><td><kbd>Ctrl</kbd>+click</td><td>Same as right-click (menu)</td></tr>' };
