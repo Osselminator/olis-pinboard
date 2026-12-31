@@ -255,6 +255,11 @@
   #dlgBack.show { display:flex; }
   #dlg { background:var(--ui); color:var(--txt); border-radius:14px; padding:20px 22px 16px; width:360px;
     box-shadow:0 12px 40px rgba(0,0,0,.3); font-size:14px; user-select:text; }
+  #dlg { max-height:calc(100dvh - 20px); overflow-y:auto; }
+  #dlgLink { margin:10px 0; padding:.65em .8em; border:2px solid var(--accent); border-radius:.6em; cursor:pointer; overflow-wrap:anywhere;
+    background:color-mix(in srgb, var(--accent) 12%, transparent); }
+  #dlgLink b { display:block; color:var(--accent); }
+  #dlgLink small { display:block; margin-top:.25em; font-size:.8em; color:#7a7c86; }
   #dlgMsg { font-weight:600; font-size:15px; margin-bottom:6px; }
   #dlgSub { color:#7a7c86; margin-bottom:6px; white-space:pre-line; overflow-wrap:anywhere; }
   #dlgIn { width:100%; font:inherit; font-size:14px; padding:8px 10px; margin:8px 0 4px; border-radius:8px;
@@ -505,7 +510,7 @@
 <input type="file" id="imgIn" accept="image/*" multiple style="display:none">
 
 <div id="dlgBack"><div id="dlg">
-  <div id="dlgMsg"></div><div id="dlgSub"></div>
+  <div id="dlgMsg"></div><div id="dlgLink" role="button" tabindex="-1"></div><div id="dlgSub"></div>
   <input id="dlgIn" type="text" spellcheck="false">
   <div class="dlgBtns"><button id="dlgAlt2"></button><button id="dlgAlt"></button><button id="dlgCancel"></button><button id="dlgOk"></button></div>
 </div></div>
@@ -557,7 +562,7 @@ const I18N = {
     boardGoneQ:'Das Board „{name}“ wurde online gelöscht.', boardGoneSub:'Jemand mit dem Passwort hat es für alle gelöscht. Du kannst den letzten Stand als lokale Kopie behalten.', keepCopy:'Lokale Kopie behalten', dropIt:'Entfernen',
     replaceQ:'Live-Board „{name}“ mit dem Backup „{file}“ ersetzen?', replaceSub:'Alle sehen sofort den Stand aus dem Backup. Link und Passwort bleiben gleich. Vorher wird ein Backup vom jetzigen Stand gespeichert.', replaceOk:'Ersetzen', replaced:'Board durch das Backup ersetzt',
     offBar:'Offline – verbinde neu … Bis dahin kann das Board nur angesehen werden.', offRO:'Offline: gerade keine Änderungen möglich',
-    liveLeft:'Board verlassen', linkCopied:'Link kopiert. Das Passwort bitte getrennt schicken.',
+    liveLeft:'Board verlassen', linkTap:'Link zum Einladen – antippen kopiert ihn', linkCopied:'Link kopiert. Das Passwort bitte getrennt schicken.',
     liveFail:'⚠ Live-Verbindung gestört', liveOffline:'offline',
     saved:'✓ gespeichert',saveFail:'⚠ Speichern im Browser fehlgeschlagen – bitte exportieren!', copied:'{n} kopiert', hits:'{n} Treffer',
     exported:'Exportiert', imported:'Importiert: {name}', renamed:'Umbenannt',
@@ -688,7 +693,7 @@ const I18N = {
     boardGoneQ:'The board “{name}” was deleted online.', boardGoneSub:'Someone with the password deleted it for everyone. You can keep the last state as a local copy.', keepCopy:'Keep a local copy', dropIt:'Remove',
     replaceQ:'Replace the live board “{name}” with the backup “{file}”?', replaceSub:'Everyone sees the backup’s state right away. Link and password stay the same. A backup of the current state is saved first.', replaceOk:'Replace', replaced:'Board replaced with the backup',
     offBar:'Offline – reconnecting… Until then the board is view-only.', offRO:'Offline: changes aren’t possible right now',
-    liveLeft:'Left the board', linkCopied:'Link copied. Please send the password separately.',
+    liveLeft:'Left the board', linkTap:'Invite link – tap to copy', linkCopied:'Link copied. Please send the password separately.',
     liveFail:'⚠ Live connection problem', liveOffline:'offline',
     saved:'✓ saved',saveFail:'⚠ Could not save in the browser – please export!', copied:'{n} copied', hits:'{n} matches',
     exported:'Exported', imported:'Imported: {name}', renamed:'Renamed',
@@ -793,7 +798,7 @@ if (IS_TOUCH) document.body.classList.add('touch');
 const IS_PHONE = IS_TOUCH || (navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
   || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 if (IS_PHONE) document.body.classList.add('touch');
-const BUILD = '2026-12-19b';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
+const BUILD = '2026-12-31a';   // Versionskennung (steht in der Hilfe), damit man sieht, ob die neue Datei geladen ist
 const MAC_HELP = {
   de: '<tr><td>Trackpad</td><td>Zwei Finger wischen = verschieben · auseinanderziehen = zoomen</td></tr><tr><td><kbd>Ctrl</kbd>+Klick</td><td>Wie Rechtsklick (Menü)</td></tr>',
   en: '<tr><td>Trackpad</td><td>Two-finger swipe = move · pinch = zoom</td></tr><tr><td><kbd>Ctrl</kbd>+click</td><td>Same as right-click (menu)</td></tr>' };
@@ -3388,7 +3393,7 @@ function vvSync() {
 }
 if (window.visualViewport) { visualViewport.addEventListener('resize', vvSync); visualViewport.addEventListener('scroll', vvSync); }
 let askLast = null;   // welcher Knopf zuletzt: 'ok' | 'cancel' | 'alt'
-function ask(msg, { value = null, sub = '', ok = t('ok'), danger = false, noCancel = false, password = false, alt = null, alt2 = null, placeholder = '', focus = true } = {}) {
+function ask(msg, { value = null, sub = '', link = '', ok = t('ok'), danger = false, noCancel = false, password = false, alt = null, alt2 = null, placeholder = '', focus = true } = {}) {
   return new Promise(resolve => {
     const back = $('dlgBack'), inp = $('dlgIn'), okB = $('dlgOk'), cancelB = $('dlgCancel'), altB = $('dlgAlt');
     inp.type = password ? 'password' : 'text'; inp.placeholder = placeholder; askLast = 'cancel';
@@ -3400,6 +3405,12 @@ function ask(msg, { value = null, sub = '', ok = t('ok'), danger = false, noCanc
     dlgOpen = true;
     $('dlgMsg').textContent = msg;
     $('dlgSub').textContent = sub; $('dlgSub').style.display = sub ? '' : 'none';
+    const lk = $('dlgLink'), lkShow = hint => { lk.innerHTML = '<b></b><small></small>'; lk.firstChild.textContent = link; lk.lastChild.textContent = hint; };
+    lk.style.display = link ? '' : 'none'; if (link) lkShow('🔗 ' + t('linkTap'));   // Einladungs-Link: groß, antippen = kopieren (Fenster bleibt offen)
+    lk.onclick = async () => {
+      try { await navigator.clipboard.writeText(link); lkShow(t('linkCopied')); }
+      catch (e) { const r = document.createRange(); r.selectNodeContents(lk.firstChild); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+    };
     inp.style.display = value === null ? 'none' : ''; inp.value = value ?? '';
     okB.textContent = ok; okB.classList.toggle('danger', danger);
     cancelB.textContent = t('cancel'); cancelB.style.display = noCancel ? 'none' : '';
@@ -3837,7 +3848,7 @@ $('bLive').onclick = async () => {
     .map(r0 => '🟢 ' + (r0.dev ? r0.dev + ' ' : '') + (r0.nm || t('guest')) + (r0.me ? ' (' + t('youTag') + ')' : '') + (r0.n > 1 ? ' ×' + r0.n : '')).join('\n');
   const code = board.live.room.slice(0, 4).toUpperCase();   // gleicher Code = gleiches Board (Name + Passwort stimmen)
   let r = await ask(t('liveInfo', { name: board.name, n: live && live.online ? rows.size : 0 }),
-    { sub: list + (live && live.claude ? '\n' + t('claudeTag') : '') + '\n\n' + t('liveCode', { code }) + '\n' + link + '\n\n' + t('yourName'), value: userName, placeholder: t('guest'),
+    { sub: list + (live && live.claude ? '\n' + t('claudeTag') : '') + '\n\n' + t('liveCode', { code }) + '\n\n' + t('yourName'), link, value: userName, placeholder: t('guest'),
       ok: t(canShareLink ? 'shareLink' : 'copyLink'), alt: t('liveLeave'), alt2: t('claudeBtn'), focus: false });
   if (r === 'alt2') return liveClaude();
   if (r !== 'alt') {                  // Name übernehmen, egal welcher Knopf (außer "Live beenden")
